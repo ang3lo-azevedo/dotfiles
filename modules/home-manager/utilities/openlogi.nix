@@ -1,9 +1,5 @@
 {lib, ...}: {
-  # The agent runs `systemctl --user enable` on itself at every start. On NixOS
-  # the packaged unit is a symlink into the store, so that drops a link to one
-  # specific build in ~/.config/systemd/user, which outranks /etc/systemd/user
-  # and keeps launching the old agent after an upgrade. Drop the link once it
-  # no longer matches the system unit and restart onto the new one.
+  # Clean up stale user units created by openlogi agent on launch
   home.activation.openlogiStaleUnit = lib.hm.dag.entryAfter ["reloadSystemd"] ''
     export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
     system_unit="$(readlink -f /etc/systemd/user/openlogi-agent.service 2>/dev/null || true)"
