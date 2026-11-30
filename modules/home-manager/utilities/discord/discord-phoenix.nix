@@ -25,6 +25,23 @@
       --ui-border-color: ${colors.base03};
       --channeltextarea-background: ${colors.base01};
       --border-subtle: ${colors.base02};
+
+      --bg-1: ${colors.base00};
+      --bg-2: ${colors.base01};
+      --bg-3: ${colors.base00};
+      --bg-4: ${colors.base02};
+      --background-primary: ${colors.base00};
+      --background-secondary: ${colors.base01};
+      --background-tertiary: ${colors.base00};
+      --background-floating: ${colors.base01};
+      --bg-base-primary: ${colors.base00};
+      --bg-base-secondary: ${colors.base01};
+      --bg-base-tertiary: ${colors.base00};
+      --text-primary: ${colors.base05};
+      --brand-experiment: ${colors.base0D};
+      --brand-500: ${colors.base0D};
+      --accent-1: ${colors.base0D};
+      --accent-2: ${colors.base0C};
     }
   '';
 
@@ -69,12 +86,12 @@ in {
 
     if [ -f "$sunbirdDir/plugins.json" ]; then
       $DRY_RUN_CMD ${pkgs.jq}/bin/jq \
-        '.enabled = ((.enabled // []) + ["desktop-themes"] | unique) | .disabled = ((.disabled // []) - ["desktop-themes"])' \
+        '.enabled = ((.enabled // []) + ["desktop-themes"] | unique) | .disabled = ((.disabled // []) - ["desktop-themes"]) | .settings["desktop-themes"].theme = "file:stylix.theme.css"' \
         "$sunbirdDir/plugins.json" > "$sunbirdDir/.plugins.json.tmp" && \
       $DRY_RUN_CMD chmod 644 "$sunbirdDir/.plugins.json.tmp" && \
       $DRY_RUN_CMD mv -f "$sunbirdDir/.plugins.json.tmp" "$sunbirdDir/plugins.json"
     else
-      $DRY_RUN_CMD echo '{"disabled":[],"enabled":["desktop-themes"],"settings":{},"staff":false,"remote_shell":true}' > "$sunbirdDir/plugins.json"
+      $DRY_RUN_CMD echo '{"disabled":[],"enabled":["desktop-themes"],"settings":{"desktop-themes":{"theme":"file:stylix.theme.css"}},"staff":false,"remote_shell":true}' > "$sunbirdDir/plugins.json"
     fi
   '';
 }
