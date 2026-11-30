@@ -26,20 +26,7 @@
 in {
   services.wluma = {
     enable = true;
-    # With a screen at 100%, the manual predictor can ask for more than the maximum.
-    # Unpatched, wluma retries that forever: it floods the journal (hundreds of lines a
-    # second) and burns CPU. The patch clamps the target to what the device accepts and
-    # stops retrying a value the device refused. Drop this once nixpkgs moves past 4.11.
-    #
-    # wluma exits leaving each screen at what it had lowered it to, and takes the brightness
-    # it finds at startup as set by hand. Whatever reads a screen in between (night-ramp.sh,
-    # the next login) then keeps the lowered value as the real one, and it never comes back.
-    # The second patch makes wluma note the brightness it is lowering from, which ExecStopPost
-    # below puts back, and take the one found at startup as not lowered yet.
-    #
-    # The portable monitor browns out above a brightness that depends on the other screens
-    # connected. The third patch keeps wluma under the limit monitor-brightness.sh writes
-    # to $XDG_RUNTIME_DIR/wluma-max-<model>.
+    # Patches: clamp target brightness, restore pre-reduction level on exit, and cap max brightness
     package = pkgs.wluma.overrideAttrs (old: {
       patches =
         (old.patches or [])
@@ -99,9 +86,7 @@ in {
     };
   };
 
-  # Both MSI monitors answer DDC unreliably, so wluma gives up on direct access and polls
-  # them by running ddcutil about once a second. The startup checks are most of the cost
-  # of each run, and they are pointless when the bus is given explicitly.
+  # DDC options for MSI monitors
   xdg.configFile."ddcutil/ddcutilrc".text = ''
     [global]
     options: --skip-ddc-checks

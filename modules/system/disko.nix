@@ -80,32 +80,7 @@ in {
       };
     };
 
-    # Alternative: mount root as tmpfs for true amnesia (ephemeral data never touches disk,
-    # power off mid-session leaves no traces). 2G is a cap, not reserved upfront.
-    # To switch: uncomment this block, remove /root subvolume below, remove the
-    # rollback service in impermanence.nix, and re-run disko (requires reinstall).
-    #
-    # nodev."/" = {
-    #   fsType = "tmpfs";
-    #   mountOptions = ["defaults" "size=2G" "mode=755"];
-    # };
-
-    # LVM exists solely to carve out an encrypted swap LV alongside the root LV.
-    # On a reinstall, this whole lvm_vg block can be dropped: replace the luks
-    # content type with "btrfs" directly and add a /swap subvolume instead:
-    #
-    # content = {
-    #   type = "btrfs";
-    #   extraArgs = ["-f"];
-    #   subvolumes = {
-    #     "/swap" = {
-    #       mountpoint = "/swap";
-    #       swap.swapfile.size = "${toString ramSize}G";
-    #       mountOptions = ["noatime"];
-    #     };
-    #     ... same subvolumes as below ...
-    #   };
-    # };
+    # Encrypted swap and root LVs
     lvm_vg.pool = {
       type = "lvm_vg";
       lvs = {

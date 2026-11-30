@@ -3,7 +3,6 @@
   pkgs,
   ...
 }: {
-  # Enable XDG Desktop Portal for niri
   xdg.portal = {
     enable = true;
     config = {
@@ -11,9 +10,7 @@
         "gtk"
       ];
 
-      # Niri screen sharing needs xdg-desktop-portal-gnome, which implements the
-      # PipeWire-based ScreenCast/Screenshot portals that xdg-desktop-portal-gtk lacks.
-      # mkForce overrides the common.default fallback set above.
+      # Gnome portal provides ScreenCast and Screenshot for niri
       niri = {
         default = lib.mkForce [
           "gnome"

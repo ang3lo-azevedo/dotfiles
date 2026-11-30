@@ -63,12 +63,7 @@
     };
   };
 
-  # OpenSSH "Bad owner or permissions" Workaround
-  # Home Manager usually creates ~/.ssh/config as a symlink to the Nix store.
-  # When using remote builders or certain containers, the store path may be owned by `nobody`.
-  # OpenSSH strictly rejects config files that aren't owned by your user or root.
-  # This trick forces Home Manager to symlink to a backup file (.ssh/config_hm),
-  # and then copies it to a real, properly-owned file at .ssh/config with strict 600 permissions.
+  # Copy config to avoid OpenSSH permissions errors with store symlinks
   home.file.".ssh/config".target = lib.mkForce ".ssh/config_hm";
   home.activation.copySshConfig = lib.hm.dag.entryAfter ["writeBoundary"] ''
     cp -f ~/.ssh/config_hm ~/.ssh/config

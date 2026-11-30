@@ -3,9 +3,7 @@
   pkgs,
   ...
 }: {
-  # dnscrypt-proxy acts as a local DNS resolver that encrypts queries using DoH (DNS-over-HTTPS).
-  # Unlike DoT (port 853), DoH sends DNS queries as regular HTTPS on port 443, ISPs cannot
-  # distinguish it from normal web traffic and cannot block it without blocking all HTTPS.
+  # Local encrypted DNS resolver
   services.dnscrypt-proxy = {
     enable = true;
     settings = {
@@ -53,8 +51,7 @@
     };
   };
 
-  # systemd-resolved acts as a local stub resolver (caching, mDNS, per-interface DNS)
-  # and forwards all queries to dnscrypt-proxy which handles the actual encryption
+  # Stub resolver forwarding to dnscrypt-proxy
   services.resolved = {
     enable = true;
     settings.Resolve = {
@@ -76,13 +73,7 @@
     };
   };
 
-  # Escape hatch for captive portals (hotel / airport / cafe wifi). The forced
-  # encrypted-DNS chain above cannot resolve a portal's login page: before you
-  # authenticate, the portal only permits DNS to its own resolver. `captive-dns on`
-  # drops a /run override that points resolved at the network's DHCP DNS and stops
-  # dnscrypt-proxy, so the portal loads; `captive-dns off` restores the secure setup.
-  # The override lives in /run, so a reboot always reverts to encrypted DNS even if
-  # you forget to turn it back off.
+  # Captive portal toggle (falls back to DHCP DNS until reboot or disabled)
   environment.systemPackages = [
     (pkgs.writeShellApplication {
       name = "captive-dns";
