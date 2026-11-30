@@ -33,6 +33,7 @@
     ./yazi.nix
     ./ncdu.nix
     ./universal-android-debloater.nix
+    ./scrcpy.nix
     ./kdeconnect.nix
     ./openvpn.nix
     #./linoffice.nix

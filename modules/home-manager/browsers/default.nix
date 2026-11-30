@@ -14,8 +14,11 @@
   my.browsers.insecureOriginsAsSecure = ["http://pkappa.ecsc.pt"];
 
   home.packages = [
+    pkgs.ladybird
     (pkgs.ungoogled-chromium.override {
-      commandLineArgs = lib.concatStringsSep " " (import ./chromium-flags.nix {inherit pkgs config lib;});
+      commandLineArgs = lib.concatStringsSep " " (
+        import ./chromium-flags.nix {inherit pkgs config lib;}
+      );
     })
   ];
 

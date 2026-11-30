@@ -1,10 +1,19 @@
-{pkgs, ...}: {
-  home.packages = with pkgs; [
-    (unityhub.override {
-      # UnityShaderCompiler (used for VR/shader builds) is dynamically linked
-      # against libtinfo.so.6, which is not part of the FHS env by default.
-      # Providing ncurses makes libtinfo available inside the FHS namespace.
-      extraLibs = p: [p.ncurses];
+{pkgs, ...}: let
+  unwrapped = pkgs.unityhub.override {
+    extraLibs = p: [p.ncurses];
+  };
+in {
+  home.packages = [
+    (pkgs.symlinkJoin {
+      name = "unityhub-${unwrapped.version}";
+      paths = [unwrapped];
+      nativeBuildInputs = [pkgs.makeWrapper];
+      postBuild = ''
+        rm -f "$out/bin/unityhub"
+        makeWrapper "${unwrapped}/bin/unityhub" "$out/bin/unityhub" \
+          --set-default GDK_SCALE 2 \
+          --run 'if [ "$GDK_SCALE" = "2" ]; then export GDK_DPI_SCALE="''${GDK_DPI_SCALE:-0.5}"; fi'
+      '';
     })
   ];
 }

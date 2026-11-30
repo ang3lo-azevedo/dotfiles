@@ -1,8 +1,10 @@
 {
   imports = [
+    ./anyps5.nix
     ./cemu.nix
     ./cheezyemu.nix
     ./eglantine.nix
+    ./kytyps5.nix
     ./lichii.nix
     ./nemyu.nix
     ./nsp-box.nix
