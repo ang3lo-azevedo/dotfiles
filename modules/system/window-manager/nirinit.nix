@@ -14,12 +14,16 @@
         "org.mozilla.firefox" = "firefox";
         "Code" = "code";
         "Spotify" = "spotify";
+        "com.discord.libdiscord" = "sunbird";
+        "sunbird" = "sunbird";
       };
       # Launched in a fixed layout by niri's right-screen.sh instead
       skip.apps = [
         "app.btop"
         "app.nix-config-term"
+        "com.discord.libdiscord"
         "equibop"
+        "sunbird"
         "zapfast"
       ];
     };

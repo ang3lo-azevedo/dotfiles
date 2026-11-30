@@ -9,6 +9,7 @@
 browser='.app_id // "" | test("^zen"; "i")'
 # The nix-config editor keeps its named workspace on the laptop screen
 editor='(.app_id // "" | test("^(dev\\.zed\\.Zed|antigravity-ide|(vs)?codium)$"; "i")) and (.title // "" | test("^nix-config( |$)") | not)'
+discord='.app_id // "" | test("^(equibop|sunbird|discord-phoenix|com\\.discord\\.libdiscord)$"; "i")'
 
 outputs() {
 	niri msg -j outputs | jq -r '[.[] | select(.logical != null) | .name] | sort | join(" ")'
@@ -86,7 +87,7 @@ arrange() {
 	# which leaves ZapFast alone on the social workspace
 	portable=$(niri msg -j outputs | jq -r 'first(.[] | select(.logical != null and .model == "MSI MP165 E6") | .name) // empty')
 	if [[ -n $portable && $(outputs | wc -w) -ge 3 ]]; then
-		read -ra chat < <(off_output "$portable" '.app_id == "equibop"' | tr '\n' ' ')
+		read -ra chat < <(off_output "$portable" "$discord" | tr '\n' ' ')
 		if ((${#chat[@]})); then
 			send "$portable" "$(empty_ws "$portable")" "${chat[@]}"
 			niri msg action set-window-width --id "${chat[0]}" 100%
@@ -102,9 +103,9 @@ arrange() {
 	# them and the workspace goes below the ones that came over from the other monitors
 	count=$(outputs | wc -w)
 	if ((count < 3)); then
-		for app in '.app_id == "equibop"' '.app_id == "zapfast"' '.app_id // "" | test("spotify"; "i")'; do
+		for app in "$discord" '.app_id == "zapfast"' '.app_id // "" | test("spotify"; "i")'; do
 			case $app in
-			*equibop*) width=1534 ;;
+			*equibop* | *discord* | *sunbird*) width=1534 ;;
 			*zapfast*) width=1407 ;;
 			*)
 				((count == 1)) || continue
