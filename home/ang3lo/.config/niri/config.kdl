@@ -14,7 +14,7 @@ environment {
     UPGRADE "${TERMINAL} --class=app.upgrade -e zsh -ic 'u; exec zsh'"
     EDIT_CONFIG "${EDITOR} /home/ang3lo/nix-config"
     MUSIC_PLAYER "spotify"
-    DISCORD "equibop"
+    DISCORD "sunbird"
     CHAT_APP "flare"
     YOUTUBE_PLAYER "Grayjay"
 
@@ -516,7 +516,7 @@ window-rule {
 }
 
 window-rule {
-    match app-id=r#"(?i)^equibop$"#
+    match app-id=r#"(?i)^(equibop|sunbird|discord-phoenix|com\.discord\.libdiscord)$"#
     open-on-workspace "social"
     default-column-width { fixed 1534; }
 }
@@ -528,7 +528,7 @@ window-rule {
 }
 
 window-rule {
-    match app-id=r#"(?i)(discord|vesktop|equicord)"#
+    match app-id=r#"(?i)(discord|vesktop|equicord|sunbird)"#
     open-on-output "eDP-1"
 }
 

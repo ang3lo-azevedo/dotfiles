@@ -5,7 +5,7 @@
 
 win_id() {
 	niri msg -j windows | jq -r --arg a "$1" --arg t "${2:-}" \
-		'first(.[] | select(.app_id == $a and (.title // "" | startswith($t))) | .id) // empty'
+		'first(.[] | select((.app_id == $a or ($a == "com.discord.libdiscord" and (.app_id == "sunbird" or .app_id == "discord-phoenix" or .app_id == "equibop"))) and (.title // "" | startswith($t))) | .id) // empty'
 }
 
 wait_for() {
@@ -34,7 +34,7 @@ for ws in monitor nix-config social; do
 done
 
 launch app.btop ghostty --class=app.btop -e btop
-launch equibop equibop
+launch com.discord.libdiscord "${DISCORD:-sunbird}"
 launch zapfast zapfast
 
 # Opened before the editor is placed so it ends up on its left
