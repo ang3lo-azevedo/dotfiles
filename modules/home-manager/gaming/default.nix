@@ -10,6 +10,7 @@
     ./prismlauncher.nix
     ./hookshot.nix
     ./lichii-shader-sync.nix
+    ./VIctory-fxceless.nix
     ./vr
     ./emulators
   ];
