@@ -460,8 +460,8 @@
       (
         _: prev:
           {
-            glaumar_repo = inputs.glaumar_repo.packages."x86_64-linux";
-            xddxdd = inputs.xddxdd-nur.packages."x86_64-linux";
+            glaumar_repo = inputs.glaumar_repo.legacyPackages."x86_64-linux";
+            xddxdd = inputs.xddxdd-nur.legacyPackages."x86_64-linux";
           }
           // (import ./pkgs {
             pkgs = prev;
