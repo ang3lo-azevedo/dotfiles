@@ -58,11 +58,11 @@
         "pre-commit-hooks": "pre-commit-hooks"
       },
       "locked": {
-        "lastModified": 1796032975,
-        "narHash": "sha256-+MWprv23P2r39rboLgmKx8hkNzoJ+3WQk0dUJLvHYOk=",
+        "lastModified": 1796035140,
+        "narHash": "sha256-h8nO3sHI1Po0XvIKnht/nbYQ4eDMygmSxoDYPcDMjEk=",
         "ref": "refs/heads/main",
-        "rev": "1a41abaf20cb84145ee1050f31a17c0305025df5",
-        "revCount": 258,
+        "rev": "d4deade2cff059f3217d63bd65ae91b11d46fe24",
+        "revCount": 259,
         "type": "git",
         "url": "file:///home/ang3lo/nix-config/pkgs/ang3lo-nur"
       },
