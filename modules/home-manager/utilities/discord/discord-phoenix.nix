@@ -9,39 +9,50 @@
   themeCss = pkgs.writeText "stylix.theme.css" ''
     /**
      * @name Stylix
-     * @description System-wide Stylix pitch-dark OLED theme for Discord Phoenix
+     * @description Pitch-dark OLED theme matching Equibop monochrome aesthetic for Discord Phoenix
      * @author ang3lo
      * @version 1.0.0
      * @mode dark
      */
     :root {
-      --bg-primary: ${colors.base00};
-      --bg-secondary: ${colors.base01};
+      /* Surfaces matching Equibop */
       --bg-tertiary: ${colors.base00};
+      --bg-secondary: ${colors.base00};
+      --bg-primary: ${colors.base01};
       --bg-elevated: ${colors.base02};
-      --accent-color: ${colors.base0D};
-      --text-normal: ${colors.base05};
-      --text-muted: ${colors.base04};
-      --ui-border-color: ${colors.base03};
-      --channeltextarea-background: ${colors.base01};
+      --channeltextarea-background: ${colors.base02};
+      --ui-border-color: ${colors.base02};
       --border-subtle: ${colors.base02};
 
-      --bg-1: ${colors.base00};
-      --bg-2: ${colors.base01};
+      /* Extended aliases recognized by mana theme */
+      --bg-1: ${colors.base01};
+      --bg-2: ${colors.base00};
       --bg-3: ${colors.base00};
       --bg-4: ${colors.base02};
-      --background-primary: ${colors.base00};
-      --background-secondary: ${colors.base01};
+      --background-primary: ${colors.base01};
+      --background-secondary: ${colors.base00};
       --background-tertiary: ${colors.base00};
-      --background-floating: ${colors.base01};
-      --bg-base-primary: ${colors.base00};
-      --bg-base-secondary: ${colors.base01};
+      --background-floating: ${colors.base02};
+      --bg-base-primary: ${colors.base01};
+      --bg-base-secondary: ${colors.base00};
       --bg-base-tertiary: ${colors.base00};
+
+      /* Monochrome White Brand (matching quick.css) */
+      --accent-color: ${colors.base07};
+      --brand-500: ${colors.base07};
+      --brand-experiment: ${colors.base07};
+      --accent-1: ${colors.base07};
+      --accent-2: ${colors.base06};
+      --button-filled-brand-background: ${colors.base07};
+      --control-primary-background-default: ${colors.base07};
+      --control-primary-text-default: ${colors.base00};
+      --text-brand: ${colors.base00};
+
+      /* Typography */
+      --text-normal: ${colors.base05};
       --text-primary: ${colors.base05};
-      --brand-experiment: ${colors.base0D};
-      --brand-500: ${colors.base0D};
-      --accent-1: ${colors.base0D};
-      --accent-2: ${colors.base0C};
+      --text-muted: ${colors.base04};
+      --text-secondary: ${colors.base04};
     }
   '';
 
