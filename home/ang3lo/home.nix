@@ -3,6 +3,7 @@
     username = "ang3lo";
     homeDirectory = "/home/ang3lo";
     stateVersion = "26.05";
+    enableNixpkgsReleaseCheck = false;
     sessionVariables = {
       EDITOR = "antigravity-ide";
       BROWSER = "zen-beta";
