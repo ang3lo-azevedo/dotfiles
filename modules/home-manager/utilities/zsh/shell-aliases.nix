@@ -1,5 +1,5 @@
 {pkgs, ...}: let
-  # AppImages requiring individual updater scripts
+  # ang3lo-nur packages requiring individual updater scripts
   nurAppImageUpdaters = [
     "eglantine"
     "lichii"
@@ -7,10 +7,12 @@
     "pokedinner"
     "nemyu"
     "smiley-eglantine"
+    "discord-phoenix"
+    "sunbird"
   ];
 
   # Run updater and commit if pin changed
-  mkUpdater = name: ''{ (cd pkgs/ang3lo-nur && bash pkgs/${name}/update.sh && { git diff --quiet -- pkgs/${name}/default.nix || git commit -q -m "${name}: bump to latest upstream AppImage" pkgs/${name}/default.nix; }) || echo "${name} update skipped"; }'';
+  mkUpdater = name: ''{ (cd pkgs/ang3lo-nur && bash pkgs/${name}/update.sh && { git diff --quiet -- pkgs/${name}/default.nix || git commit -q -m "${name}: bump to latest upstream release" pkgs/${name}/default.nix; }) || echo "${name} update skipped"; }'';
 
   # Update submodules, run updaters, and relock flake inputs
   updateAlias = pkgs.lib.concatStringsSep " && " (

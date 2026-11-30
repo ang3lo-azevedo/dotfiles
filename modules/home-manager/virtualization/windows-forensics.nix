@@ -145,11 +145,7 @@
       done
     '';
 
-  # Runs at the first logon (see the RunOnce entry below). It finds the setup
-  # disc by the script it carries, since the disc's drive letter is not fixed,
-  # and keeps the window open so the tool install can be watched and any failed
-  # step read. Passed to powershell base64-encoded so the answer file carries no
-  # nested quoting.
+  # Run tool installation at first logon
   toolsLauncher = pkgs.writeText "windows-forensics-launch.ps1" ''
     $ErrorActionPreference = 'Continue'
     $script = Get-PSDrive -PSProvider FileSystem |
@@ -191,10 +187,7 @@
       # loading the QXL display driver blanks the screen and hangs setup on 24H2
       sed -i '/<PathAndCredentials/{N;/qxldod/{N;d}}' cd/autounattend.xml
       ! grep -q qxldod cd/autounattend.xml
-      # Do not install the QEMU guest agent or the SPICE agents: their services
-      # and drivers are a common VM-detection signal. The now-spare guest-agent
-      # command instead registers the forensic tools setup to run at first logon,
-      # once the desktop and network are up, rather than during OOBE.
+      # Skip guest agents and schedule forensic tools install at first logon
       enc=$(iconv -f UTF-8 -t UTF-16LE ${toolsLauncher} | base64 -w0)
       sed -i 's#msiexec /i E:\\guest-agent\\qemu-ga-x86_64.msi /quiet /passive /qn#reg add "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce" /v InstallForensicTools /t REG_SZ /d "powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Normal -EncodedCommand @ENCODED@" /f#' cd/autounattend.xml
       sed -i 's#<Description>Install Virtio Guest Agent</Description>#<Description>Schedule the forensic tools setup for first logon</Description>#' cd/autounattend.xml
@@ -204,12 +197,7 @@
       sed -i 's#msiexec /i F:\\spice-vdagent-x64-0.10.0.msi /quiet /passive /qn#cmd /c rem skip vdagent#' cd/autounattend.xml
       # Use the inbox basic display driver instead of the VirtIO-GPU driver.
       sed -i 's#.*pnputil.*/add-driver.*viogpudo.*#<CommandLine>cmd /c rem skip viogpudo</CommandLine>#' cd/autounattend.xml
-      # On 24H2 the answer file provisioning the account itself (autologon plus a
-      # local account, and the OOBE account screens it hides) aborts setup with
-      # "Windows could not complete the installation". Drop that provisioning so
-      # OOBE sets up the first user interactively. SkipMachineOOBE and SkipUserOOBE
-      # have likewise been deprecated since Windows 8 and abort the same way. The
-      # forensic tools still install afterwards through FirstLogonCommands.
+      # Allow interactive user setup for 24H2 compatibility
       sed -i '/<SkipUserOOBE>/d;/<SkipMachineOOBE>/d' cd/autounattend.xml
       sed -i '/<AutoLogon>/,/<\/AutoLogon>/d' cd/autounattend.xml
       sed -i '/<UserAccounts>/,/<\/UserAccounts>/d' cd/autounattend.xml
@@ -347,9 +335,7 @@
         ];
       };
     };
-    # Hide the KVM/hypervisor signature so the guest looks like bare metal. Hyper-V
-    # enlightenments are deliberately omitted: they publish a "Microsoft Hv"
-    # signature in CPUID leaf 0x40000000 that VM detectors scan for.
+    # Hide hypervisor signature
     features = {
       acpi = {};
       apic = {};
@@ -618,8 +604,7 @@ in {
     "org/virt-manager/virt-manager/vms/${lib.replaceStrings ["-"] [""] uuid}".resize-guest = 1;
   };
 
-  # Fetched at login and not through the Nix store: a store path would pull 5 GB
-  # of Windows into the system closure and from there into the binary cache.
+  # Fetch ISO outside the Nix store to keep closure size small
   systemd.user.services.windows-forensics-iso = {
     Unit.Description = "Download the Windows 11 LTSC ISO for the windows-forensics VM";
     Install.WantedBy = ["default.target"];
