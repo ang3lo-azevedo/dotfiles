@@ -4,7 +4,19 @@
   pkgs,
   ...
 }: let
-  themeCss = pkgs.replaceVars ./sunbird/stylix.theme.css config.lib.stylix.colors.withHashtag;
+  themeCss = pkgs.replaceVars ./sunbird/stylix.theme.css {
+    inherit
+      (config.lib.stylix.colors.withHashtag)
+      base00
+      base01
+      base02
+      base03
+      base04
+      base05
+      base06
+      base07
+      ;
+  };
 in {
   home.packages = [
     pkgs.discord-phoenix
