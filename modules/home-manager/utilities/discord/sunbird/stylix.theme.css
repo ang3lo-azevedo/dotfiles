@@ -1,0 +1,36 @@
+:root {
+  --bg-tertiary: @base00@;
+  --bg-secondary: @base00@;
+  --bg-primary: @base01@;
+  --bg-elevated: @base02@;
+  --channeltextarea-background: @base02@;
+  --ui-border-color: @base02@;
+  --border-subtle: @base02@;
+
+  --bg-1: @base01@;
+  --bg-2: @base00@;
+  --bg-3: @base00@;
+  --bg-4: @base02@;
+  --background-primary: @base01@;
+  --background-secondary: @base00@;
+  --background-tertiary: @base00@;
+  --background-floating: @base02@;
+  --bg-base-primary: @base01@;
+  --bg-base-secondary: @base00@;
+  --bg-base-tertiary: @base00@;
+
+  --accent-color: @base07@;
+  --brand-500: @base07@;
+  --brand-experiment: @base07@;
+  --accent-1: @base07@;
+  --accent-2: @base06@;
+  --button-filled-brand-background: @base07@;
+  --control-primary-background-default: @base07@;
+  --control-primary-text-default: @base00@;
+  --text-brand: @base00@;
+
+  --text-normal: @base05@;
+  --text-primary: @base05@;
+  --text-muted: @base04@;
+  --text-secondary: @base04@;
+}
