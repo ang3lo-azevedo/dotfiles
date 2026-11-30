@@ -9,8 +9,7 @@
     inputs.nixcord.homeModules.nixcord
   ];
 
-  # These programs panic if their config files are read-only.
-  # This activation script replaces the Nixcord-generated symlinks with writable copies.
+  # Make config files writable for apps that panic on read-only configs
   home.activation.fixConfigFiles = lib.hm.dag.entryAfter ["linkGeneration"] ''
     for config_file in \
       "$HOME/.config/dorion/config.json" \
@@ -72,13 +71,7 @@
     };
     equibop = {
       enable = true;
-      # Electron's V4L2 enumeration skips the camera relay (a loopback that
-      # advertises both capture and output), so reach it through PipeWire.
-      # Chromium keeps only the last --enable-features, which would drop the
-      # WaylandWindowDecorations the upstream wrapper passes, so repeat it.
-      # Use symlinkJoin to wrap the binary rather than overrideAttrs so we don't
-      # invalidate the Hydra cache and trigger a 10-minute compile + upload to nn.
-      # Nixcord invokes .override { withMiddleClickScroll = ...; }, so expose .override.
+      # Wrap equibop with PipeWire screen/camera capture and Wayland decorations
       package = let
         wrapEquibop = eq:
           (pkgs.symlinkJoin {
@@ -108,12 +101,7 @@
         trayColor = "";
         trayMainOverride = false;
         splashColor = "rgb(219, 220, 223)";
-        # Equibop turns this into AcceleratedVideoEncoder plus, on Linux,
-        # AcceleratedVideoDecodeLinuxZeroCopyGL. The VA-API encoder pads a
-        # stream whose height is not a multiple of 16 (1080 becomes 1088) and
-        # the unfilled rows arrive as the green bar along the bottom of shared
-        # screens and camera streams. Software encoding costs CPU during calls
-        # but produces a clean frame.
+        # Software encoding avoids green bar artifact on 1080p streams
         hardwareVideoAcceleration = false;
         customTitleBar = false;
         staticTitle = false;
@@ -178,10 +166,7 @@
           renderAllTabs = true;
           showTabNumbers = true;
         };
-        # Links to embed fixers, so posts show their media in Discord. Each fixer was checked
-        # to return an embed for a real post. The "://" anchor leaves links already pointing
-        # at a fixer untouched, and only post paths are matched: profiles gain nothing.
-        # Delimited with flags: a pattern ending in "/" would lose it and the "g" flag
+        # Rewrite links to embed fixers (fxtwitter, fixupx, etc.)
         textReplace = {
           enable = true;
           regexRules = let
@@ -195,18 +180,15 @@
               rule "Twitter/X through fxtwitter" ''/https?:\/\/(?:www\.|mobile\.)?(?:twitter|x)\.com(?=\/)/gi''
               "https://fxtwitter.com"
             )
-            # instagramez.com and ddinstagram.com returned no embed
             (
               rule "Instagram through InstaFix"
               ''/https?:\/\/(?:www\.)?instagram\.com(?=\/(?:p|reels?|tv)\/)/gi''
               "https://uuinstagram.com"
             )
-            # fxTikTok; vm.tiktok.com short links are left alone, untested there
             (
               rule "TikTok through fxTikTok" ''/https?:\/\/(?:www\.|m\.)?tiktok\.com(?=\/@[^\s\/]+\/video\/)/gi''
               "https://tnktok.com"
             )
-            # rxddit.com answered with a 502; /s/ share links are left alone, untested there
             (
               rule "Reddit through vxreddit"
               ''/https?:\/\/(?:www\.|old\.|new\.)?reddit\.com(?=\/r\/[^\s\/]+\/comments\/)/gi''

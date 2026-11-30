@@ -39,10 +39,7 @@
     max_tokens = 65536;
   };
 
-  # Zed derives a custom provider's API-key env var from the provider id, upper
-  # snake case plus _API_KEY: gemini-web2api becomes GEMINI_WEB2API_API_KEY.
-  # Load it from the age secret at launch so the key never lands in the Nix
-  # store, and wrap the PATH-relative `zeditor` the desktop entry calls.
+  # Load GEMINI_WEB2API_API_KEY from secret at launch
   keyLoader = ''
     if [ -z "''${GEMINI_WEB2API_API_KEY:-}" ]; then
       for p in /run/agenix /run/secrets; do
@@ -64,8 +61,7 @@
     '';
   };
 in {
-  # The web2api base URL is a secret, so it cannot live in the Nix-managed
-  # settings.json: inject it into the custom provider's api_url at activation
+  # Inject API URL secret into settings.json at activation
   home.activation.zedOpenAiUrl = lib.hm.dag.entryAfter ["writeBoundary"] ''
     zedSettings="${config.home.homeDirectory}/.config/zed/settings.json"
     for p in /run/agenix /run/secrets; do
@@ -85,8 +81,7 @@ in {
 
     themes.perfect-dark = import ./zed-perfect-dark.nix;
 
-    # Language servers Zed cannot fetch itself: it builds gopls with `go install`, and
-    # the Semgrep and PowerShell extensions only wrap a binary that must already be there
+    # Language servers required by extensions
     extraPackages = with pkgs; [
       gopls
       powershell
@@ -219,22 +214,13 @@ in {
           args = ["acp"];
         };
         github-copilot-cli.type = "registry";
-        # Run the Nix-provided opencode in ACP mode instead of the registry type, which
-        # makes Zed download its own opencode build (2.2.2) on every launch. Nix pins the
-        # version and updates it on rebuild.
+        # Run Nix-provided opencode in ACP mode
         opencode = {
           command = lib.getExe pkgs.opencode;
           args = ["acp"];
         };
       };
-      # Custom OpenAI-compatible provider for the gemini-web2api server. Using a
-      # named provider instead of the built-in `openai` one keeps Zed's default
-      # GPT models out of the picker (they would hit this endpoint and fail).
-      # Both secrets come from agenix: api_url is injected into settings.json at
-      # activation, the API key through the GEMINI_WEB2API_API_KEY env var the
-      # wrapped launcher sets.
-      # Models are the full list from GET /v1/models; the media models are kept
-      # for completeness though Zed's agent only drives the text ones.
+      # Custom gemini-web2api endpoint provider
       language_models.openai_compatible.gemini-web2api.available_models = [
         (mkModel "gemini-4-neon" "Gemini 4 Neon")
         (mkModel "gemini-4-neon-thinking" "Gemini 4 Neon (Thinking)")

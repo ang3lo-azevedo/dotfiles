@@ -44,9 +44,7 @@ in {
   time.hardwareClockInLocalTime = true;
 
   boot = {
-    # CachyOS kernel optimised for x86-64-v3, cached by nix-cachyos-kernel's Hydra.
-    # Its release branch now tracks nixpkgs from 2026-10-23, so the build ships the
-    # modules.cer that nixpkgs requires since 2026-10-13 (nix-cachyos-kernel#111)
+    # CachyOS kernel (x86-64-v3)
     kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest-lto-x86_64-v3;
 
     initrd = {

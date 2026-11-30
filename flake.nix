@@ -108,20 +108,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Gaze facial authentication. Pinned to v0.3.10: gaze 0.4.x refuses any
-    # non-PCI/USB camera as an anti-spoofing measure, which rejects the
-    # v4l2loopback node (/dev/video50) the Samsung IPU7 webcam relay feeds. On
-    # this hardware that loopback is the only usable camera, and 0.4.x exposes no
-    # setting to allow it, so stay on the last release that reads the loopback.
-    # Revisit when upstream adds a way to trust a specific virtual camera.
+    # Gaze facial authentication (pinned to v0.3.10 for v4l2loopback compatibility)
     gaze = {
       url = "github:GunduLabs/gaze/v0.3.10";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Horizon launcher (Minecraft Java rewritten in Rust), packaged native/FHS-free
-    # with a nix-ld module. Pinned to a commit: the repo is brand new and tracks a
-    # moving main. See modules/system/horizon.nix.
+    # Horizon launcher (Minecraft Java rewritten in Rust)
     horizon = {
       url = "github:forge-sa/Horizon-NixOS/df1e6e67fae3603e7ef1845589941313d162b353";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -146,9 +139,6 @@
     };
 
     # Libfprint fork for EgisTec support
-    # We use the TenSeventy7 fork instead of upstream's feature/sdcp-v2 branch because
-    # TenSeventy7 is a stable community base that safely handles our egismoc.c `sed` patch,
-    # whereas the upstream sdcp-v2 is an actively moving refactor that may break it.
     libfprint-src = {
       url = "github:TenSeventy7/libfprint-egismoc-sdcp";
       flake = false;
@@ -162,15 +152,7 @@
       flake = false;
     };
 
-    # Input for CachyOS Kernel (x86-64-v3 build, used by hosts/pc-angelo)
-    # The release branch moved to kernel 7.3.0 on nixpkgs from 2026-10-23 on 2026-10-24,
-    # so its modules now carry the .cer nixpkgs requires since 2026-10-13 (#111). Its
-    # cache moved to cache.lantian.pub/lantian after the 2026-10-15 server compromise
-    # (#110); the release branch's own nixConfig still lists the old attic.xuyh0120.win
-    # endpoint, but Nix ignores an input's nixConfig, so the cache we trust is set in the
-    # nixConfig below and in modules/system/binary-cache.nix.
-    # Not cache.xinux.uz: a third-party mirror of this same kernel, and its key would be
-    # trusted for every path on the system.
+    # CachyOS Kernel (x86-64-v3 build for pc-angelo)
     nix-cachyos-kernel = {
       url = "github:xddxdd/nix-cachyos-kernel/release";
     };
@@ -298,12 +280,7 @@
     };
   };
 
-  # These are the flake-level binary caches.
-  # They are read STRICTLY by the Nix evaluator BEFORE anything is built.
-  # This ensures Nix can use the cache to download flake inputs (like nixpkgs itself)
-  # or cache the initial evaluation and devShell environments.
-  #
-  # IMPORTANT: Keep this list in sync with `modules/system/binary-cache.nix`!
+  # Flake binary caches (keep in sync with modules/system/binary-cache.nix)
   nixConfig = {
     extra-substituters = [
       # Personal cache, custom packages and full system closure
@@ -507,12 +484,7 @@
             useGlobalPkgs = true;
             useUserPackages = true;
             backupFileExtension = "hm-backup";
-            # A fixed suffix aborts the entire activation when a backup from an
-            # earlier run is still sitting there, which silently leaves every
-            # managed file unwritten. backupCommand takes precedence over the
-            # extension and is assumed to always succeed, so stamping the time
-            # onto each backup keeps the old copies and can never collide.
-            # Home Manager exports the extension above as HOME_MANAGER_BACKUP_EXT.
+            # Timestamp backups to prevent collisions when previous backups exist
             backupCommand = pkgs.writeShellScript "hm-backup-timestamped" ''
               target="$1"
               ext="''${HOME_MANAGER_BACKUP_EXT:-hm-backup}"

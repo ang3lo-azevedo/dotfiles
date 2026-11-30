@@ -1,6 +1,5 @@
 {pkgs, ...}: {
-  # rtkit gives PipeWire the ability to raise its threads to real-time priority
-  # without running as root. Required for reliable low-latency audio scheduling.
+  # Real-time scheduling priority for PipeWire
   security.rtkit.enable = true;
   services = {
     pulseaudio.enable = false;
@@ -12,7 +11,6 @@
     };
   };
 
-  # Provides the `pw-jack` wrapper to run pro-audio JACK applications on PipeWire
-  # on demand without introducing global LD_LIBRARY_PATH impurity (replaces deprecated jack.enable).
+  # JACK wrapper for PipeWire
   environment.systemPackages = [pkgs.pipewire.jack];
 }

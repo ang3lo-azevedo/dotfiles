@@ -11,13 +11,9 @@
     Service = {
       ExecStart = ''
         ${pkgs.writeShellScript "start-lisgd" ''
-          TOUCH_EVENT=$(grep -E 'Name=".*(Touchscreen|GXTP7936).*"' -A 4 /proc/bus/input/devices | grep -o 'event[0-9]*' | head -1)
+          TOUCH_EVENT=$(grep -E 'Name=\".*(Touchscreen|GXTP7936).*\"' -A 4 /proc/bus/input/devices | grep -o 'event[0-9]*' | head -1)
           if [ -n "$TOUCH_EVENT" ]; then
-            # Touchscreen swipes mirror niri's built-in touchpad gestures: 3 fingers
-            # move between columns/workspaces, 4 fingers up/down open/close the overview.
-            # A 1-finger swipe down from the top edge toggles the laptop's Waybar, the
-            # touch equivalent of scrolling the trigger bar (touch does not emit scroll
-            # events, so the on-scroll toggle alone is unreachable by finger).
+            # Touch gestures for niri navigation and waybar toggle
             exec ${pkgs.lisgd}/bin/lisgd -d /dev/input/$TOUCH_EVENT \
               -t 50 \
               -g "3,RL,*,*,${pkgs.niri}/bin/niri msg action focus-column-right" \
