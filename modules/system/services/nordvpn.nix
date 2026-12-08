@@ -1,33 +1,12 @@
-{pkgs, ...}: {
-  users.users.ang3lo = {
-    extraGroups = ["nordvpn"];
-  };
+{
+  services.nordvpn.enable = true;
 
-  environment.systemPackages = [pkgs.nordvpn];
+  users.users.ang3lo.extraGroups = ["nordvpn"];
 
-  users.groups.nordvpn = {};
-
-  systemd.services.nordvpn = {
-    description = "NordVPN daemon.";
-    serviceConfig = {
-      ExecStart = "${pkgs.nordvpn}/bin/nordvpnd";
-      ExecStartPre = pkgs.writeShellScript "nordvpn-start" ''
-        mkdir -m 700 -p /var/lib/nordvpn;
-        if [ -z "$(ls -A /var/lib/nordvpn)" ]; then
-          cp -r ${pkgs.nordvpn}/var/lib/nordvpn/* /var/lib/nordvpn;
-        fi
-      '';
-      NonBlocking = true;
-      KillMode = "process";
-      Restart = "on-failure";
-      RestartSec = 5;
-      RuntimeDirectory = "nordvpn";
-      RuntimeDirectoryMode = "0750";
-      Group = "nordvpn";
-    };
-    after = ["network-online.target"];
-    wants = ["network-online.target"];
-  };
+  # Previous custom service ran as root; nixpkgs runs nordvpnd as user nordvpn
+  systemd.tmpfiles.rules = [
+    "Z /var/lib/nordvpn 0750 nordvpn nordvpn - -"
+  ];
 
   networking.firewall = {
     checkReversePath = false;

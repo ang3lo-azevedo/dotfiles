@@ -98,6 +98,7 @@ input {
     }
 
     touch {
+        off
 
 
 
@@ -176,12 +177,13 @@ output "eDP-1" {
     // so to put another output directly adjacent to it on the right, set its x to 1920.
     // If the position is unset or results in an overlap, the output is instead placed
     // automatically.
-    //position x=1280 y=0
+    position x=3840 y=1394
     variable-refresh-rate
 }
 
-// Matched by make/model: the eGPU's connector name changes with card
-// enumeration order (DP-3, DP-4, ...).
+// Matched by make/model/serial: the eGPU's connector names change with card
+// enumeration order (DP-3/HDMI-A-3 -> DP-4/HDMI-A-5, ...), so nwg-displays'
+// connector-based monitor.kdl stops matching on reattach.
 output "Microstep MSI G27C4 E2 Unknown" {
     // Uncomment this line to disable this output.
     // off
@@ -195,7 +197,7 @@ output "Microstep MSI G27C4 E2 Unknown" {
     mode "1920x1080@169.997"
 
     // You can use integer or fractional scale, for example use 1.5 for 150% scale.
-    //scale 0.75
+    scale 1.0
 
     // Transform allows to rotate the output counter-clockwise, valid values are:
     // normal, 90, 180, 270, flipped, flipped-90, flipped-180 and flipped-270.
@@ -210,7 +212,13 @@ output "Microstep MSI G27C4 E2 Unknown" {
     // so to put another output directly adjacent to it on the right, set its x to 1920.
     // If the position is unset or results in an overlap, the output is instead placed
     // automatically.
-    //position x=1280 y=0
+    position x=1920 y=911
+}
+
+output "Microstep MSI MP165 E6 PE5M176502678" {
+    mode "1920x1080@60.0"
+    scale 1.0
+    position x=1920 y=1991
 }
 
 // Settings that influence how windows are positioned and sized.
@@ -535,7 +543,15 @@ window-rule {
 // Falls back to the focused output when the portable monitor is unplugged
 window-rule {
     match app-id=r#"(?i)spotify"#
-    open-on-output "Microstep MSI MP165 E6 Unknown"
+    open-on-output "Microstep MSI MP165 E6 PE5M176502678"
+}
+
+// GTA VI (VIctory-xmem). Matched by monitor name because the connector name
+// changes when the eGPU is reattached
+window-rule {
+    match app-id=r#"^victory\.exe$"#
+    open-on-output "Microstep MSI G27C4 E2 Unknown"
+    open-fullscreen true
 }
 
 // Window rules let you adjust behavior for individual windows.
@@ -899,6 +915,11 @@ binds {
     // moving the mouse or pressing any other key.
     Mod+Shift+P { spawn "~/.config/scripts/display/monitor-brightness.sh" "off"; }
 }
-debug {
-    force-pipewire-invalid-modifier
-}
+
+// Written by egpu-disconnect to make niri let go of the eGPU before it is
+// detached. niri cannot survive a GPU disappearing while it holds it.
+include optional=true "/run/user/1000/niri-egpu-ignore.kdl"
+
+// Written before niri starts. With renderOnEgpu in egpu-disconnect.nix it
+// renders on the eGPU when that is connected at login; otherwise it is empty
+include optional=true "/run/user/1000/niri-egpu-render.kdl"

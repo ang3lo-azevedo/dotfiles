@@ -25,24 +25,49 @@ in {
     fi
   '';
 
+  # search.json.mozlz4 inspects zen-beta/lib/*/application.ini; keep it local so
+  # Nix doesn't upload zen-beta-bin-unwrapped (~412 MiB) to eu.nixbuild.net.
+  home.file."${config.xdg.configHome}/zen/${profileName}/search.json.mozlz4".source = lib.mkForce (
+    config.programs.zen-browser.profiles.${profileName}.search.file.overrideAttrs (old: {
+      preferLocalBuild = true;
+      requiredSystemFeatures = (old.requiredSystemFeatures or []) ++ ["local"];
+    })
+  );
+
   _module.args.profileName = profileName;
 
   stylix.targets.zen-browser.profileNames = [profileName];
 
   programs.zen-browser = {
     enable = true;
+    # zen-beta-bin-unwrapped just copies a ~412 MiB unpacked tarball and runs
+    # autoPatchelfHook; keep it local instead of uploading the source to nixbuild.net.
+    unwrappedPackage =
+      (inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.beta-unwrapped.override {
+        inherit (config.programs.zen-browser) policies enablePrivateDesktopEntry;
+      }).overrideAttrs
+      (old: {
+        preferLocalBuild = true;
+        requiredSystemFeatures = (old.requiredSystemFeatures or []) ++ ["local"];
+      });
     nativeMessagingHosts = [pkgs.bitwarden-desktop];
     profiles.${profileName} =
       {
         extensions.force = true;
-        extensions.packages = builtins.filter (p: p != null) (builtins.map (v: v.firefoxPackage) (builtins.attrValues config.my.browsers.extensions));
+        extensions.packages = builtins.filter (p: p != null) (
+          builtins.map (v: v.firefoxPackage) (builtins.attrValues config.my.browsers.extensions)
+        );
         # Imported as plain attrsets, not modules: settings.nix returns an attrset of
         # about:config prefs, search.nix returns the search engine configuration.
         settings =
           import ./settings.nix
           // lib.optionalAttrs (config.my.browsers.insecureOriginsAsSecure != []) {
             # Firefox matches bare hostnames here, so drop the scheme and port
-            "dom.securecontext.allowlist" = lib.concatMapStringsSep "," (o: builtins.elemAt (builtins.match "([a-z]+://)?([^:/]+).*" o) 1) config.my.browsers.insecureOriginsAsSecure;
+            "dom.securecontext.allowlist" =
+              lib.concatMapStringsSep "," (
+                o: builtins.elemAt (builtins.match "([a-z]+://)?([^:/]+).*" o) 1
+              )
+              config.my.browsers.insecureOriginsAsSecure;
           };
         search = import ./search.nix {inherit pkgs config;};
 
@@ -75,9 +100,12 @@ in {
       then [zen-browser.meta.desktopFileName]
       else ["zen-beta.desktop"];
 
-    associations = builtins.listToAttrs (map (name: {
+    associations = builtins.listToAttrs (
+      map
+      (name: {
         inherit name value;
-      }) [
+      })
+      [
         "application/x-extension-shtml"
         "application/x-extension-xhtml"
         "application/x-extension-html"
@@ -94,7 +122,8 @@ in {
         "application/pdf"
         "text/plain"
         "text/html"
-      ]);
+      ]
+    );
   in {
     associations.added = associations;
     defaultApplications = associations;

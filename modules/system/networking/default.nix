@@ -6,5 +6,6 @@
     ./networkmanager.nix
     ./wireguard.nix
     ./kdeconnect.nix
+    ./syncthing.nix
   ];
 }

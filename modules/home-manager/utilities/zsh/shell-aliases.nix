@@ -44,8 +44,8 @@ in {
 
     # NixOS aliases
     fmt = "(cd ~/nix-config && pre-commit run --all-files)";
-    rebuild = "sudo -v && git -C ~/nix-config add -N . 2>/dev/null; fmt || true; before=$(readlink -f /run/current-system); sudo nixos-rebuild switch --accept-flake-config --impure --flake 'path:/home/ang3lo/nix-config#pc-angelo' --log-format internal-json -v --keep-going |& nom --json && nvd diff \"$before\" /run/current-system; fastfetch --structure packages --logo none > /dev/null 2>&1";
-    hmrebuild = "git -C ~/nix-config add -N . 2>/dev/null; fmt || true; before=$(readlink -f ~/.local/state/nix/profiles/home-manager 2>/dev/null); home-manager switch --accept-flake-config --impure --flake 'path:/home/ang3lo/nix-config#ang3lo' --log-format internal-json -v |& nom --json && nvd diff \"$before\" ~/.local/state/nix/profiles/home-manager; fastfetch --structure packages --logo none > /dev/null 2>&1";
+    rebuild = "sudo -v && git -C ~/nix-config add -N . 2>/dev/null; fmt || true; before=$(readlink -f /run/current-system); sudo nixos-rebuild switch --accept-flake-config --impure --flake 'git+file:///home/ang3lo/nix-config#pc-angelo' --log-format internal-json -v --keep-going |& nom --json && nvd diff \"$before\" /run/current-system; fastfetch --structure packages --logo none > /dev/null 2>&1";
+    hmrebuild = "git -C ~/nix-config add -N . 2>/dev/null; fmt || true; before=$(readlink -f ~/.local/state/nix/profiles/home-manager 2>/dev/null); home-manager switch --accept-flake-config --impure --flake 'git+file:///home/ang3lo/nix-config#ang3lo' --log-format internal-json -v |& nom --json && nvd diff \"$before\" ~/.local/state/nix/profiles/home-manager; fastfetch --structure packages --logo none > /dev/null 2>&1";
     update = updateAlias;
     upgrade = "sudo -v && git -C ~/nix-config pull && update && rebuild";
     u = "upgrade";
