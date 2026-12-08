@@ -1,0 +1,7 @@
+PULSE_0 {
+  global:
+    pa_context_get_sink_input_info;
+    pa_context_get_sink_input_info_list;
+  local:
+    *;
+};

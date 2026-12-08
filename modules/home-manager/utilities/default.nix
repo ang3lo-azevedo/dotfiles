@@ -35,6 +35,7 @@
     ./universal-android-debloater.nix
     ./scrcpy.nix
     ./kdeconnect.nix
+    ./syncthing.nix
     ./openvpn.nix
     #./linoffice.nix
     ./bottles.nix
@@ -44,6 +45,7 @@
     ./xournalapp.nix
     ./libreoffice.nix
     ./bambu-studio.nix
+    ./orca-slicer.nix
     #./freecad.nix
     #./autodesk-fusion.nix
 

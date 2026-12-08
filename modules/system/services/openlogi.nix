@@ -1,19 +1,21 @@
 {
-  inputs,
+  lib,
   pkgs,
   ...
 }: {
-  # Upstream openlogi module from ang3lo-nur
-  imports = [inputs.ang3lo-nur.nixosModules.openlogi];
+  programs.openlogi.enable = true;
 
-  # Disable nixpkgs openlogi module to avoid duplicate option declarations
-  disabledModules = ["programs/openlogi.nix"];
+  # Upstream nixpkgs programs.openlogi omits the agent user unit
+  systemd.user.services.openlogi-agent = {
+    description = "OpenLogi background agent";
+    wantedBy = ["graphical-session.target"];
+    after = ["graphical-session.target"];
+    partOf = ["graphical-session.target"];
 
-  programs.openlogi = {
-    enable = true;
-    launchAtLogin = true;
-
-    # Use cached binary from nixpkgs instead of compiling from NUR source
-    package = inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.openlogi;
+    serviceConfig = {
+      ExecStart = lib.getExe' pkgs.openlogi "openlogi-agent";
+      Restart = "on-failure";
+      RestartSec = 5;
+    };
   };
 }
