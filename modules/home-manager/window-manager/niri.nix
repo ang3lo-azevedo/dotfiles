@@ -15,6 +15,6 @@ in {
   ];
 
   home.sessionVariables = {
-    EDITOR = "antigravity-ide";
+    EDITOR = "zeditor";
   };
 }

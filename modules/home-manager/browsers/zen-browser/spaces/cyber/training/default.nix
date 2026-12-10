@@ -1,11 +1,7 @@
-{lib}: let
-  spaceId = lib.mkId "Cyber";
-in {
+{
   pins = [
     {
       name = "Training";
-      id = lib.mkId (spaceId + "Training");
-      workspace = spaceId;
       isGroup = true;
       isFolderCollapsed = true;
       editedTitle = true;

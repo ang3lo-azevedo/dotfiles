@@ -16,6 +16,7 @@
       inputs.helium-browser.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs
       (old: {
         preferLocalBuild = true;
+        requiredSystemFeatures = (old.requiredSystemFeatures or []) ++ ["local"];
         # Replace bundled unpatched libvulkan.so.1 (searches FHS /usr/share instead of
         # /run/opengl-driver/share) and expose libpci.so.3 so Chromium identifies the
         # GPU PCI IDs instead of falling back to 0x0000 and blocking WebGPU interop.

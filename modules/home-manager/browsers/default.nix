@@ -11,8 +11,6 @@
     ./helium-browser
   ];
 
-  my.browsers.insecureOriginsAsSecure = ["http://pkappa.ecsc.pt"];
-
   home.packages = [
     pkgs.ladybird
     (pkgs.ungoogled-chromium.override {

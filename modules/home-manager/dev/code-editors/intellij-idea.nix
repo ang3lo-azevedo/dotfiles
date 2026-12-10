@@ -1,6 +1,6 @@
 {pkgs, ...}: {
   home.packages = with pkgs; [
-    jetbrains.idea
+    intellij-idea
     #jetbrains.idea-oss
   ];
 }

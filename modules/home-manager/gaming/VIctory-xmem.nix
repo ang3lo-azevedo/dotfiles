@@ -28,9 +28,11 @@
 
       # xmem itself is on this drive too (virtualization/distrobox.nix), so
       # even an update needs it
-      if ! mountpoint -q "$games"; then
-        udisksctl mount -b /dev/disk/by-uuid/${gamesUuid}
-      fi
+      # Right after the drive appears udisks may not know it yet
+      for _ in $(seq 10); do
+        mountpoint -q "$games" && break
+        udisksctl mount -b /dev/disk/by-uuid/${gamesUuid} || sleep 1
+      done
 
       # A drive mounted after the box started stays invisible inside it until
       # the box restarts
@@ -40,9 +42,10 @@
       fi
 
       if [ "''${1:-}" = --update ]; then
-        # update.sh backs up the saves and undoes a merge that conflicts. A new
-        # shader translator makes the next start prepare every pipeline again.
-        exec distrobox enter ${box} -- bash -lc 'cd ~/VIctory-xmem && exec ./update.sh'
+        # setup.sh rebuilds whatever the pull changed: Mesa, vkd3d-proton and
+        # victory.exe. A new shader translator makes the next start prepare
+        # every pipeline again. A pull that is not a fast-forward stops here
+        exec distrobox enter ${box} -- bash -lc 'cd ~/VIctory-xmem && tools/backup-saves.sh && git pull --ff-only && exec ./setup.sh'
       fi
 
       # xmem's Mesa only drives AMD cards, so without the eGPU it cannot start

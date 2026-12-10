@@ -74,9 +74,11 @@
         exit 1
       fi
 
-      if ! mountpoint -q "$games"; then
-        udisksctl mount -b /dev/disk/by-uuid/${gamesUuid}
-      fi
+      # Right after the drive appears udisks may not know it yet
+      for _ in $(seq 10); do
+        mountpoint -q "$games" && break
+        udisksctl mount -b /dev/disk/by-uuid/${gamesUuid} || sleep 1
+      done
 
       update=false
       if [ "''${1:-}" = --update ]; then
@@ -121,7 +123,9 @@
 
       # Series S: this laptop's CPU is the limit, and the smaller console
       # profile ran faster under VIctory-xmem too
-      exec ${repo}/linux/run.sh --console series-s "$@"
+      # Everything after -- goes to larp.exe; run.sh would take --console's
+      # value for the game's path
+      exec ${repo}/linux/run.sh "$@" -- --console series-s
     '';
   };
 in {

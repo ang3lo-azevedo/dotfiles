@@ -125,7 +125,7 @@ save_outputs() {
 # The G27C4 does not keep a brightness set over DDC: after a power-off or a replug
 # it comes back at the one from its own menu. Puts back the last one recorded here.
 restore_output() {
-	local bus saved current outputs model
+	local bus saved current outputs model max restored=0 ok=0
 	saved=$(cat "$RUNTIME/monitor-brightness-$1" 2>/dev/null)
 	[ -n "$saved" ] || saved=$(cat "$STATE_DIR/$1" 2>/dev/null)
 	if [ -z "$saved" ]; then
@@ -133,15 +133,30 @@ restore_output() {
 		model=$(jq -r --arg output "$1" '.[$output].model // empty' <<<"$outputs" 2>/dev/null)
 		[ -n "$model" ] && saved=$(cat "$STATE_DIR/model-$model" 2>/dev/null)
 	fi
-	[ -n "$saved" ] || return 0
+	[[ $saved =~ ^[0-9]+$ ]] || return 0
+	max=$(max_brightness "$1")
+	[ "$saved" -gt "$max" ] && saved=$max
 	echo "$saved" >"$RUNTIME/monitor-brightness-$1"
-	# It still reports the old value for a couple of seconds after waking, then jumps:
-	# keep looking for a while and put it back once
+	# Wait until this output itself is out of DPMS off (another screen may wake first)
+	for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+		compgen -G "/sys/class/drm/card*-$1/dpms" >/dev/null || break
+		grep -qsx On /sys/class/drm/card*-"$1"/dpms && break
+		sleep 1
+	done
+	# It still reports the old value for a couple of seconds after waking, then jumps
+	# (or drops an early write while waking): keep checking and verify it sticks
 	for _ in 1 2 3 4 5 6 7 8 9 10; do
+		[ "$(cat "$RUNTIME/monitor-brightness-$1" 2>/dev/null)" = "$saved" ] || return 0
 		bus=$(ddc_bus "$1") && current=$(ddcutil --bus "$bus" getvcp 10 --brief 2>/dev/null | awk '{print $4}')
-		if [[ $current =~ ^[0-9]+$ ]] && [ "$current" != "$saved" ]; then
-			set_output "$1" "$saved"
-			return
+		if [[ $current =~ ^[0-9]+$ ]]; then
+			if [ "$current" != "$saved" ]; then
+				set_output "$1" "$saved"
+				restored=1
+				ok=0
+			elif [ "$restored" -eq 1 ]; then
+				ok=$((ok + 1))
+				[ "$ok" -ge 2 ] && return 0
+			fi
 		fi
 		sleep 2
 	done
