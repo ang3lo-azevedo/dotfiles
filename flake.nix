@@ -22,26 +22,14 @@
       url = "github:nixos/nixpkgs/nixos-26.05";
     };
 
-    # Using local submodules for development so local unpushed changes are evaluated.
     ang3lo-nur = {
-      # Remote repository (use this if not developing locally)
-      # url = "github:ang3lo-azevedo/nur-packages";
-      url = "git+file:///home/ang3lo/nix-config/pkgs/ang3lo-nur";
+      url = "github:ang3lo-azevedo/nur-packages";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Using local submodules for development so local unpushed changes are evaluated.
     th3m1ghtyduck-nur = {
-      # Remote repository (use this if not developing locally)
-      # url = "github:th3m1ghtyduck/nur-packages";
-      url = "git+file:///home/ang3lo/nix-config/pkgs/th3m1ghtyduck-nur";
+      url = "github:th3m1ghtyduck/nur-packages";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # MPV config
-    mpv-config = {
-      url = "github:ang3lo-azevedo/mpv";
-      flake = false;
     };
 
     # nixpkgs-xr
@@ -145,10 +133,8 @@
     };
 
     # Samsung Galaxy Book Linux fixes repository
-    # Using the local submodule for development so local unpushed changes are evaluated.
-    # Remote: github:ang3lo-azevedo/samsung-galaxy-book-linux-fixes
     samsung-galaxy-book-linux-fixes = {
-      url = "git+file:///home/ang3lo/nix-config/pkgs/samsung-galaxy-book-linux-fixes";
+      url = "github:ang3lo-azevedo/samsung-galaxy-book-linux-fixes";
       flake = false;
     };
 
@@ -325,36 +311,19 @@
   outputs = {
     self,
     nixpkgs,
-    nixpkgs-unstable,
     nixpkgs-stable,
     disko,
     agenix,
     home-manager,
-    stylix,
     lanzaboote,
     nix-cachyos-kernel,
     zen-browser,
     helium-browser,
     nix-vscode-extensions,
     spicetify-nix,
-    mpv-config,
     pre-commit-hooks,
     ...
-  } @ originalInputs: let
-    # Conditionally override inputs with local paths if they exist
-    inputs =
-      originalInputs
-      // {
-        mpv-config =
-          if builtins.pathExists /home/ang3lo/nix-config/home/ang3lo/.config/mpv/mpv.conf
-          then
-            builtins.path {
-              path = /home/ang3lo/nix-config/home/ang3lo/.config/mpv;
-              name = "mpv-config";
-            }
-          else originalInputs.mpv-config;
-      };
-
+  } @ inputs: let
     inherit (nixpkgs) lib;
 
     # Helper function to generate a NixOS system configuration
@@ -396,40 +365,20 @@
         ++ modules;
     };
 
-    # Shared with the standalone homeConfiguration for the same reason as
-    # sharedOverlays below: packages pulled in by the home modules need the
-    # allowBroken and permittedInsecurePackages exemptions to evaluate at all.
     sharedNixpkgsConfig = {
       allowUnfree = true;
       allowBroken = true;
       permittedInsecurePackages = [
         "electron-39.8.10"
         "ventoy-1.1.18"
-        "sidequest-1.4.1"
+        "sidequest-1.4.2"
       ];
       problems.handlers."gtk+".broken = "warn";
     };
 
-    # One overlay set feeds both the NixOS package set (consumed by
-    # home-manager through useGlobalPkgs) and the standalone homeConfiguration.
-    # These lists used to be maintained separately and drifted, which left the
-    # standalone activation missing unstable, the vscode marketplace and others.
     sharedOverlays = [
       nix-cachyos-kernel.overlays.pinned
       (_: prev: {
-        unstable = import nixpkgs-unstable {
-          system = prev.stdenv.hostPlatform.system;
-          config = {
-            allowUnfree = true;
-            allowBroken = true;
-            permittedInsecurePackages = prev.config.permittedInsecurePackages or [];
-            problems.handlers."gtk+".broken = "warn";
-          };
-          overlays = [
-            (import ./overlays/python-packages.nix)
-            (import ./overlays/build-fixes.nix)
-          ];
-        };
         stable = import nixpkgs-stable {
           system = prev.stdenv.hostPlatform.system;
           config = {
@@ -448,28 +397,20 @@
       inputs.dmatools.overlays.default
       (
         _: prev:
-          import ./pkgs {
-            pkgs = prev;
-            inherit inputs;
-            system = prev.stdenv.hostPlatform.system;
-          }
-      )
-      (_: _: {
-        xr = inputs.nixpkgs-xr.packages."x86_64-linux";
-      })
-      (
-        _: prev:
           {
+            xr = inputs.nixpkgs-xr.packages."x86_64-linux";
             glaumar_repo = inputs.glaumar_repo.legacyPackages."x86_64-linux";
             xddxdd = inputs.xddxdd-nur.legacyPackages."x86_64-linux";
           }
           // (import ./pkgs {
             pkgs = prev;
             inherit inputs;
-            system = prev.stdenv.hostPlatform.system;
           })
       )
       (import ./overlays/local-builds.nix)
+      (_: prev: {
+        unstable = prev;
+      })
     ];
 
     # Configuration for pc-angelo
@@ -477,45 +418,12 @@
       stdenv = nixpkgs.legacyPackages.x86_64-linux.stdenv;
       hostname = "pc-angelo";
       modules = [
-        # Home Manager
-        home-manager.nixosModules.home-manager
-        ({pkgs, ...}: {
-          home-manager = {
-            useGlobalPkgs = true;
-            useUserPackages = true;
-            backupFileExtension = "hm-backup";
-            # Timestamp backups to prevent collisions when previous backups exist
-            backupCommand = pkgs.writeShellScript "hm-backup-timestamped" ''
-              target="$1"
-              ext="''${HOME_MANAGER_BACKUP_EXT:-hm-backup}"
-              ${pkgs.coreutils}/bin/mv -f "$target" \
-                "$target.$ext-$(${pkgs.coreutils}/bin/date +%Y%m%d%H%M%S)"
-            '';
-            users.ang3lo = import ./home/ang3lo/home.nix;
-            extraSpecialArgs = {
-              inherit
-                inputs
-                zen-browser
-                helium-browser
-                nix-vscode-extensions
-                spicetify-nix
-                mpv-config
-                ;
-            };
-          };
-        })
-
         {
-          # Alternatively: use the exact kernel versions as defined in this repo.
-          # Guarantees you have binary cache.
           nixpkgs = {
             config = sharedNixpkgsConfig;
             overlays = sharedOverlays;
           };
         }
-
-        # Stylix overlay
-        stylix.nixosModules.stylix
 
         # Lanzaboote for Secure Boot
         lanzaboote.nixosModules.lanzaboote
@@ -555,7 +463,6 @@
           helium-browser
           nix-vscode-extensions
           spicetify-nix
-          mpv-config
           ;
       };
       modules = [

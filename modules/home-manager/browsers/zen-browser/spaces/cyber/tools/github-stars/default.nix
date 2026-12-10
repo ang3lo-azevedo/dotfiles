@@ -1,13 +1,7 @@
-{lib}: let
-  spaceId = lib.mkId "Cyber";
-  toolsId = lib.mkId (spaceId + "Tools");
-in {
+{
   pins = [
     {
       name = "GitHub Stars";
-      id = lib.mkId (spaceId + "GitHub Stars");
-      workspace = spaceId;
-      folderParentId = toolsId;
       isGroup = true;
       isFolderCollapsed = true;
       editedTitle = true;

@@ -1,14 +1,5 @@
-{lib}: let
-  spaceId = lib.mkId "Cyber";
-  folderId = lib.mkId (spaceId + "Tools");
-in {
-  pins = lib.imap1 (i: v:
-    v
-    // {
-      order = i;
-      workspace = folderId;
-      id = lib.mkId (folderId + v.name);
-    }) [
+{
+  pins = [
     {
       name = "CyberChef";
       url = "https://gchq.github.io/CyberChef/";

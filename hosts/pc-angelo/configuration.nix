@@ -4,6 +4,8 @@
   inputs,
   ...
 }: let
+  browserDefaults = import "${inputs.self}/modules/shared/browser-defaults.nix";
+
   userSecretConfig = {
     owner = "ang3lo";
     group = "users";
@@ -201,11 +203,10 @@ in {
       ];
 
       "DefaultSearchProviderEnabled" = true;
-      "DefaultSearchProviderSearchURL" = config.home-manager.users.ang3lo.my.browsers.search.url;
-      "DefaultSearchProviderName" = config.home-manager.users.ang3lo.my.browsers.search.name;
+      "DefaultSearchProviderSearchURL" = browserDefaults.search.url;
+      "DefaultSearchProviderName" = browserDefaults.search.name;
 
-      "OverrideSecurityRestrictionsOnInsecureOrigin" =
-        config.home-manager.users.ang3lo.my.browsers.insecureOriginsAsSecure;
+      "OverrideSecurityRestrictionsOnInsecureOrigin" = browserDefaults.insecureOriginsAsSecure;
     };
   in {
     "chromium/policies/managed/helium.json".text = policyJson;

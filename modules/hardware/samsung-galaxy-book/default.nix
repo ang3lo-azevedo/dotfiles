@@ -7,6 +7,7 @@
     ./fingerprint.nix
     ./gaze.nix
     ./fn-keys
+    ./resume-pl1-fix.nix
     ./webcam.nix
     ./usbc-video-fix.nix
   ];

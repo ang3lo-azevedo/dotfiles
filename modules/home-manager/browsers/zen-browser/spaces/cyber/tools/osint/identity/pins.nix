@@ -1,14 +1,5 @@
-{lib}: let
-  spaceId = lib.mkId "Cyber";
-  folderId = lib.mkId (spaceId + "identity");
-in {
-  pins = lib.imap1 (i: v:
-    v
-    // {
-      order = i;
-      workspace = folderId;
-      id = lib.mkId (folderId + v.name);
-    }) [
+{
+  pins = [
     {
       name = "HaveIBeenPwned";
       url = "https://haveibeenpwned.com/";

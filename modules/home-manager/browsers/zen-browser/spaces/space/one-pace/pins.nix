@@ -1,14 +1,5 @@
-{lib}: let
-  spaceId = lib.mkId "Space";
-  folderId = lib.mkId (spaceId + "One Pace");
-in {
-  pins = lib.imap1 (i: v:
-    v
-    // {
-      order = i;
-      workspace = folderId;
-      id = lib.mkId (folderId + v.name);
-    }) [
+{
+  pins = [
     {
       name = "One Pace";
       url = "https://web.stremio.com/#/detail/series/onepace/JA_1";

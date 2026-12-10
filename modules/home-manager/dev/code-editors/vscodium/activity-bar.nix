@@ -3,10 +3,8 @@
   pkgs,
   ...
 }: let
-  # Antigravity is the reference layout: these are the view containers it pins
-  # to the activity bar, in the order it shows them. Ids VSCodium does not know
-  # (Antigravity's agent panel, extensions VSCodium lacks) are skipped at apply
-  # time instead of being added as dead entries.
+  # Reference layout of pinned activity bar view containers. Ids VSCodium does
+  # not know are skipped at apply time instead of being added as dead entries.
   pinned = [
     "workbench.view.explorer"
     "antigravity.agentViewContainerId"
@@ -102,23 +100,22 @@
   '';
 
   applyScript = pkgs.writeShellScript "vscode-layout-apply" ''
-    for userDir in "$HOME/.config/VSCodium" "$HOME/.antigravity-ide"; do
-      db="$userDir/User/globalStorage/state.vscdb"
-      [ -f "$db" ] || continue
+    userDir="$HOME/.config/VSCodium"
+    db="$userDir/User/globalStorage/state.vscdb"
+    [ -f "$db" ] || exit 0
 
-      # A running VSCode rewrites its state on exit and would undo this, so only
-      # touch the DB when it is closed. code.lock holds the main process PID.
-      lock="$userDir/code.lock"
-      if [ -f "$lock" ]; then
-        pid=$(${pkgs.coreutils}/bin/tr -dc '0-9' < "$lock")
-        if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
-          echo "layout sync: skipped, editor is running for $userDir. Close it and rebuild to apply"
-          continue
-        fi
+    # A running VSCode rewrites its state on exit and would undo this, so only
+    # touch the DB when it is closed. code.lock holds the main process PID.
+    lock="$userDir/code.lock"
+    if [ -f "$lock" ]; then
+      pid=$(${pkgs.coreutils}/bin/tr -dc '0-9' < "$lock")
+      if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+        echo "layout sync: skipped, editor is running for $userDir. Close it and rebuild to apply"
+        exit 0
       fi
+    fi
 
-      ${pkgs.python3}/bin/python3 ${writerPy} "$db" ${pinnedJson}
-    done
+    ${pkgs.python3}/bin/python3 ${writerPy} "$db" ${pinnedJson}
   '';
 in {
   home.activation.vscodiumActivityBar = lib.hm.dag.entryAfter ["writeBoundary"] ''

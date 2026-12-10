@@ -1,14 +1,5 @@
-{lib}: let
-  spaceId = lib.mkId "Space";
-  folderId = lib.mkId (spaceId + "Debrid");
-in {
-  pins = lib.imap1 (i: v:
-    v
-    // {
-      order = i;
-      workspace = folderId;
-      id = lib.mkId (folderId + v.name);
-    }) [
+{
+  pins = [
     {
       name = "TorBox";
       url = "https://torbox.app/dashboard";

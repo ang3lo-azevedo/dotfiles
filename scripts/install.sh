@@ -384,25 +384,21 @@ BUILD_ARGS=(
 	build
 	--store /mnt
 	--extra-substituters "auto?trusted=1"
-	--impure
 	--accept-flake-config
 	--no-write-lock-file
-	--override-input ang3lo-nur "git+file://$FLAKE_SOURCE/pkgs/ang3lo-nur"
-	--override-input th3m1ghtyduck-nur "git+file://$FLAKE_SOURCE/pkgs/th3m1ghtyduck-nur"
-	--override-input samsung-galaxy-book-linux-fixes "git+file://$FLAKE_SOURCE/pkgs/samsung-galaxy-book-linux-fixes"
 )
 
 info "Building NixOS system closure for #$SELECTED_HOST into /mnt..."
 if $DRY_RUN; then
 	run_cmd nix "${NIX_FLAGS[@]}" "${BUILD_ARGS[@]}" \
 		--out-link /mnt/tmp/nix-config-install-system \
-		"git+file://$FLAKE_SOURCE#nixosConfigurations.\"$SELECTED_HOST\".config.system.build.toplevel"
+		"git+file://$FLAKE_SOURCE?submodules=1#nixosConfigurations.\"$SELECTED_HOST\".config.system.build.toplevel"
 	run_cmd nixos-install --no-root-password --no-channel-copy --system "<built-system-path>"
 else
 	mkdir -p /mnt/tmp
 	nix "${NIX_FLAGS[@]}" "${BUILD_ARGS[@]}" \
 		--out-link /mnt/tmp/nix-config-install-system \
-		"git+file://$FLAKE_SOURCE#nixosConfigurations.\"$SELECTED_HOST\".config.system.build.toplevel"
+		"git+file://$FLAKE_SOURCE?submodules=1#nixosConfigurations.\"$SELECTED_HOST\".config.system.build.toplevel"
 	SYSTEM_PATH="$(readlink -f /mnt/tmp/nix-config-install-system)"
 	rm -f /mnt/tmp/nix-config-install-system
 	rmdir /mnt/tmp 2>/dev/null || true
@@ -417,6 +413,9 @@ fi
 
 printf '\n'
 ok "Installation complete!"
+if [[ $SELECTED_HOST == "pc-angelo" ]]; then
+	info "After first login as ang3lo, apply Home Manager with: nix run home-manager -- switch -b hm-backup --flake 'git+file:///home/ang3lo/nix-config?submodules=1#ang3lo'"
+fi
 if [[ -z $SSH_KEY_SRC && $SELECTED_HOST == "pc-angelo" ]]; then
 	warn "No SSH host key was installed, and pc-angelo sets users.mutableUsers = false."
 	warn "Copy ssh_host_ed25519_key to /mnt/persist/etc/ssh/ (or re-key secrets with your YubiKey) before rebooting so you can log in."

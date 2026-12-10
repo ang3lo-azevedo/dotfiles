@@ -21,10 +21,15 @@
     ]
     ++ map mkUpdater nurAppImageUpdaters
     ++ [
-      "nix flake update mpv-config ang3lo-nur th3m1ghtyduck-nur samsung-galaxy-book-linux-fixes --accept-flake-config"
+      "nix flake update ang3lo-nur th3m1ghtyduck-nur samsung-galaxy-book-linux-fixes --accept-flake-config"
       "nix flake update --accept-flake-config)"
     ]
   );
+
+  flakeBase = "git+file:///home/ang3lo/nix-config?submodules=1";
+  hmProfileMigrate = ''[ "$(readlink ~/.nix-profile 2>/dev/null)" = "/etc/profiles/per-user/ang3lo" ] && ln -sfn ~/.local/state/nix/profile ~/.nix-profile; '';
+  rebuildSys = extraArgs: "git -C ~/nix-config add -N . 2>/dev/null; before=$(readlink -f /run/current-system); sudo nixos-rebuild switch --accept-flake-config ${extraArgs} --flake '${flakeBase}#pc-angelo' --log-format internal-json -v --keep-going |& nom --json && nvd diff \"$before\" /run/current-system";
+  rebuildHm = extraArgs: "${hmProfileMigrate}git -C ~/nix-config add -N . 2>/dev/null; before=$(readlink -f ~/.local/state/nix/profiles/home-manager 2>/dev/null); home-manager switch -b hm-backup --accept-flake-config ${extraArgs} --flake '${flakeBase}#ang3lo' --log-format internal-json -v |& nom --json && nvd diff \"$before\" ~/.local/state/nix/profiles/home-manager";
 in {
   programs.zsh.shellAliases = {
     # Tool aliases
@@ -42,14 +47,18 @@ in {
     kali = "distrobox enter kali";
     phone = "gio mount -li | awk -F= '{if(index($2,\"mtp://\") != 0) system(\"gio mount \"$2)}'; yy /run/user/1000/gvfs/mtp*";
 
-    # NixOS aliases
+    # NixOS & Home Manager aliases
     fmt = "(cd ~/nix-config && pre-commit run --all-files)";
-    rebuild = "sudo -v && git -C ~/nix-config add -N . 2>/dev/null; fmt || true; before=$(readlink -f /run/current-system); sudo nixos-rebuild switch --accept-flake-config --impure --flake 'git+file:///home/ang3lo/nix-config#pc-angelo' --log-format internal-json -v --keep-going |& nom --json && nvd diff \"$before\" /run/current-system; fastfetch --structure packages --logo none > /dev/null 2>&1";
-    hmrebuild = "git -C ~/nix-config add -N . 2>/dev/null; fmt || true; before=$(readlink -f ~/.local/state/nix/profiles/home-manager 2>/dev/null); home-manager switch --accept-flake-config --impure --flake 'git+file:///home/ang3lo/nix-config#ang3lo' --log-format internal-json -v |& nom --json && nvd diff \"$before\" ~/.local/state/nix/profiles/home-manager; fastfetch --structure packages --logo none > /dev/null 2>&1";
+    rebuild = "sudo -v && fmt || true; ${rebuildSys ""}";
+    rbl = "sudo -v && ${rebuildSys "--option builders ''"}";
+    hmrebuild = "fmt || true; ${rebuildHm ""}";
+    hmrbl = rebuildHm "--option builders ''";
+    rebuild-all = "rebuild && hmrebuild";
     update = updateAlias;
-    upgrade = "sudo -v && git -C ~/nix-config pull && update && rebuild";
+    upgrade = "sudo -v && git -C ~/nix-config pull && update && rebuild && hmrebuild";
     u = "upgrade";
     rb = "rebuild";
+    hm = "hmrebuild";
 
     # Backup aliases
     backup-all = "bash -c 'trap \"kill 0 2>/dev/null\" EXIT; (while sleep 15; do sudo systemctl kill -s USR1 --kill-who=main restic-backups-nas.service restic-backups-gdrive-shared.service 2>/dev/null || true; done) & sudo systemctl start --no-block restic-backups-nas.service restic-backups-gdrive-shared.service && echo \"Backups started. Auto-pinging progress every 15s. (Press Ctrl+C to stop watching):\" && journalctl --output=with-unit -u restic-backups-nas.service -u restic-backups-gdrive-shared.service -f | grep --line-buffered -v \"signal SIGUSR1\" | grep --line-buffered -v \"]: /\"'";
