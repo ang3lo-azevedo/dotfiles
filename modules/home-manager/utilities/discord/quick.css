@@ -1,8 +1,7 @@
 /*
- * Loaded after the Stylix theme. That theme maps Discord's blurple to base0B
- * (green), its brand accent to base0F (magenta) and the remaining brand slots
- * to base0D, so all of them are pulled to white here. Discord draws white
- * text, icons and toggle knobs on top of the accent, so those flip to black.
+ * Loaded after the Stylix theme, which maps blurple to base0B, the brand
+ * accent to base0F and other brand slots to base0D. All are pulled to white,
+ * and the white text, icons and knobs Discord draws on them flip to black.
  */
 :root, .visual-refresh, .theme-dark, .theme-light {
   --blurple-50: var(--base07) !important;
@@ -18,10 +17,8 @@
   --control-brand-foreground-new: var(--base07) !important;
 
   /*
-   * The Stylix theme only maps --bg-base-secondary/tertiary and the surface
-   * overlays, so Discord's visual-refresh paints the main window with its own
-   * defaults: --bg-base-primary and the base-low family resolve to white. Pin
-   * them to the dark base colors the rest of the theme uses.
+   * Stylix only maps --bg-base-secondary/tertiary and the surface overlays, so
+   * visual-refresh leaves --bg-base-primary and the base-low family white.
    */
   --bg-base-primary: var(--base00) !important;
   --bg-base-low: var(--base00) !important;
@@ -47,9 +44,8 @@
 }
 
 /*
- * Every component Discord paints with an accent background. Generated from
- * Discord's stylesheets: the hashed class names go stale when Discord renames
- * them, at which point the affected entry simply stops matching.
+ * Every component Discord paints with an accent background, generated from
+ * its stylesheets. A hashed class that Discord renames just stops matching.
  */
 :is(
   .activeButton_c15210,
@@ -236,23 +232,37 @@
 }
 
 /*
- * The hashed guild-nav classes above go stale on Discord updates, which leaves
- * the Discord/Home logo white on the white accent blob. data-list-item-id is a
- * stable id, so flip the logo only when its blob is the accent: selected, or
- * hovered. At rest the blob is dark and the logo must stay light.
+ * The hashed guild-nav classes above go stale on updates, leaving the Home logo
+ * and server acronyms white on white. data-list-item-id is stable; the blob is
+ * only the accent while selected or hovered.
  */
-[data-list-item-id="guildsnav___home"][class*="selected"] :is(svg, path),
-[data-list-item-id="guildsnav___home"] [class*="selected"] :is(svg, path),
-[data-list-item-id="guildsnav___home"]:hover :is(svg, path) {
+:is(
+  [data-list-item-id^="guildsnav___"]:hover,
+  :hover > [data-list-item-id^="guildsnav___"],
+  [data-list-item-id^="guildsnav___"][class*="selected"],
+  [class*="selected"] [data-list-item-id^="guildsnav___"]
+),
+:is(
+  [data-list-item-id^="guildsnav___"]:hover,
+  :hover > [data-list-item-id^="guildsnav___"],
+  [data-list-item-id^="guildsnav___"][class*="selected"],
+  [class*="selected"] [data-list-item-id^="guildsnav___"]
+) :is(div, span, svg) {
   color: var(--base00) !important;
+}
+:is(
+  [data-list-item-id="guildsnav___home"]:hover,
+  :hover > [data-list-item-id="guildsnav___home"],
+  [data-list-item-id="guildsnav___home"][class*="selected"],
+  [class*="selected"] [data-list-item-id="guildsnav___home"]
+) :is(svg, path) {
   fill: var(--base00) !important;
 }
 
 /*
- * Text and icons on filled brand buttons. Discord paints these with its --white
- * tokens, which the Stylix theme maps to a light gray that disappears on the
- * white accent, and the hashed selectors above miss newer buttons. Match the
- * stable look/color class prefixes so a rotated hash suffix still resolves.
+ * Filled brand buttons use --white, which Stylix maps to a light gray that
+ * vanishes on the white accent. The hashed selectors above miss newer buttons,
+ * so match the stable look/color class prefixes.
  */
 button[class*="lookFilled"][class*="colorBrand"],
 button[class*="lookFilled"][class*="colorBrand"] :is(span, div, svg, path) {

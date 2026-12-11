@@ -9,7 +9,7 @@
   steamVrDesktop = "${home}/.local/share/applications/valve-steamvr.desktop";
 in {
   home = {
-    # Fallback theme for missing icons in Vimix
+    # fills icons Vimix lacks
     packages = with pkgs; [
       papirus-icon-theme
     ];

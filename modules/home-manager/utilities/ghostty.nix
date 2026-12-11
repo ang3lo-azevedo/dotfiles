@@ -1,4 +1,4 @@
-{
+{config, ...}: {
   programs.ghostty = {
     enable = true;
     settings = {
@@ -14,4 +14,9 @@
       gtk-single-instance = true;
     };
   };
+
+  # "ghostty -e" still burns ~1.5s of GTK init in the launcher even when it hands
+  # off, so -e launches go through "+new-window", which only messages the daemon
+  # (~150ms). Starting it with the session keeps the first window fast too.
+  xdg.configFile."systemd/user/graphical-session.target.wants/app-com.mitchellh.ghostty.service".source = "${config.programs.ghostty.package}/share/systemd/user/app-com.mitchellh.ghostty.service";
 }

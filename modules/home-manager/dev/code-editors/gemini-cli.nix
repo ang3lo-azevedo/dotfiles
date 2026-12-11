@@ -12,13 +12,12 @@
   '';
 in {
   home.packages = [
-    # Wrapped `agy` that automatically loads decrypted agenix credentials
     (pkgs.writeShellScriptBin "agy" ''
       ${loadSecrets}
       exec ${pkgs.google-antigravity-cli}/bin/agy "$@"
     '')
 
-    # Convenience `gemini` command that defaults to gemini-4-neon
+    # defaults to gemini-4-neon
     (pkgs.writeShellScriptBin "gemini" ''
       ${loadSecrets}
 

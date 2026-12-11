@@ -17,9 +17,8 @@
       (old: {
         preferLocalBuild = true;
         requiredSystemFeatures = (old.requiredSystemFeatures or []) ++ ["local"];
-        # Replace bundled unpatched libvulkan.so.1 (searches FHS /usr/share instead of
-        # /run/opengl-driver/share) and expose libpci.so.3 so Chromium identifies the
-        # GPU PCI IDs instead of falling back to 0x0000 and blocking WebGPU interop.
+        # the bundled libvulkan.so.1 searches /usr/share instead of /run/opengl-driver/share,
+        # and without libpci.so.3 the GPU reads as 0x0000 and WebGPU interop is blocked
         postInstall =
           (old.postInstall or "")
           + ''

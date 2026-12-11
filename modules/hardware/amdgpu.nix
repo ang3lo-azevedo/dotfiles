@@ -7,29 +7,23 @@
 }:
 lib.mkMerge [
   {
-    # Load AMD GPU drivers
     boot.initrd.kernelModules = ["amdgpu"];
     services.xserver.videoDrivers = ["amdgpu"];
 
-    # Enable AMD OpenCL runtime via ROCm.
     hardware.amdgpu.opencl.enable = true;
 
-    # Handy tools for validating ROCm/OpenCL after rebuild.
     environment.systemPackages = with pkgs; [
       clinfo
       rocmPackages.rocminfo
     ];
 
-    # Reallocate PCI bridge windows at boot so the eGPU's large BAR (16GB on
-    # the Navi 44) always gets an address range, even when the BIOS sized the
-    # Thunderbolt bridge windows too small. Without this the BAR assignment
-    # fails intermittently across boots.
+    # the BIOS sizes the Thunderbolt bridge windows too small for the eGPU's
+    # 16GB BAR, so the assignment fails on some boots without this
     boot.kernelParams = [
       "pci=realloc=on"
 
-      # FIXME: Remove once the freeze on unplugging the eGPU has been traced.
-      # The CachyOS kernel ships with pstore off and a lockup does not panic,
-      # so the freeze leaves nothing behind. The dump lands in /sys/fs/pstore.
+      # FIXME: remove once the eGPU unplug freeze is traced. CachyOS ships pstore
+      # off and lockups don't panic, so otherwise nothing is left in /sys/fs/pstore
       "efi_pstore.pstore_disable=0"
       "nmi_watchdog=panic"
       "softlockup_panic=1"

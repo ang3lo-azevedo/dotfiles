@@ -1,38 +1,26 @@
 {pkgs, ...}: let
-  # ang3lo-nur packages requiring individual updater scripts
-  nurAppImageUpdaters = [
-    "eglantine"
-    "lichii"
-    "cheezyemu"
-    "pokedinner"
-    "nemyu"
-    "smiley-eglantine"
-    "discord-phoenix"
-    "sunbird"
-  ];
-
-  # Run updater and commit if pin changed
-  mkUpdater = name: ''{ (cd pkgs/ang3lo-nur && bash pkgs/${name}/update.sh && { git diff --quiet -- pkgs/${name}/default.nix || git commit -q -m "${name}: bump to latest upstream release" pkgs/${name}/default.nix; }) || echo "${name} update skipped"; }'';
-
-  # Update submodules, run updaters, and relock flake inputs
-  updateAlias = pkgs.lib.concatStringsSep " && " (
-    [
-      "(cd ~/nix-config && git submodule update --remote --merge home/ang3lo/.config/mpv pkgs/ang3lo-nur pkgs/th3m1ghtyduck-nur pkgs/samsung-galaxy-book-linux-fixes"
-    ]
-    ++ map mkUpdater nurAppImageUpdaters
-    ++ [
-      "nix flake update ang3lo-nur th3m1ghtyduck-nur samsung-galaxy-book-linux-fixes --accept-flake-config"
-      "nix flake update --accept-flake-config)"
-    ]
-  );
+  nixConfigUpdate = pkgs.writeShellApplication {
+    name = "nix-config-update";
+    text = builtins.readFile ./scripts/update.sh;
+  };
 
   flakeBase = "git+file:///home/ang3lo/nix-config?submodules=1";
   hmProfileMigrate = ''[ "$(readlink ~/.nix-profile 2>/dev/null)" = "/etc/profiles/per-user/ang3lo" ] && ln -sfn ~/.local/state/nix/profile ~/.nix-profile; '';
   rebuildSys = extraArgs: "git -C ~/nix-config add -N . 2>/dev/null; before=$(readlink -f /run/current-system); sudo nixos-rebuild switch --accept-flake-config ${extraArgs} --flake '${flakeBase}#pc-angelo' --log-format internal-json -v --keep-going |& nom --json && nvd diff \"$before\" /run/current-system";
-  rebuildHm = extraArgs: "${hmProfileMigrate}git -C ~/nix-config add -N . 2>/dev/null; before=$(readlink -f ~/.local/state/nix/profiles/home-manager 2>/dev/null); home-manager switch -b hm-backup --accept-flake-config ${extraArgs} --flake '${flakeBase}#ang3lo' --log-format internal-json -v |& nom --json && nvd diff \"$before\" ~/.local/state/nix/profiles/home-manager";
+  rebuildHm = extraArgs: "${hmProfileMigrate}git -C ~/nix-config add -N . 2>/dev/null; before=$(readlink -f ~/.local/state/nix/profiles/home-manager 2>/dev/null); home-manager switch -b hm-backup --option accept-flake-config true ${extraArgs} --flake '${flakeBase}#ang3lo' --log-format internal-json -v |& nom --json && nvd diff \"$before\" ~/.local/state/nix/profiles/home-manager";
+
+  smartUpgrade = pkgs.writeShellApplication {
+    name = "smart-upgrade";
+    runtimeInputs = [
+      nixConfigUpdate
+      pkgs.jq
+      pkgs.nix-output-monitor
+      pkgs.nvd
+    ];
+    text = builtins.readFile ./scripts/smart-upgrade.sh;
+  };
 in {
   programs.zsh.shellAliases = {
-    # Tool aliases
     "7z" = "7zz";
     c = "clear";
     ll = "eza -l";
@@ -47,20 +35,18 @@ in {
     kali = "distrobox enter kali";
     phone = "gio mount -li | awk -F= '{if(index($2,\"mtp://\") != 0) system(\"gio mount \"$2)}'; yy /run/user/1000/gvfs/mtp*";
 
-    # NixOS & Home Manager aliases
     fmt = "(cd ~/nix-config && pre-commit run --all-files)";
     rebuild = "sudo -v && fmt || true; ${rebuildSys ""}";
     rbl = "sudo -v && ${rebuildSys "--option builders ''"}";
     hmrebuild = "fmt || true; ${rebuildHm ""}";
     hmrbl = rebuildHm "--option builders ''";
     rebuild-all = "rebuild && hmrebuild";
-    update = updateAlias;
-    upgrade = "sudo -v && git -C ~/nix-config pull && update && rebuild && hmrebuild";
+    update = "${nixConfigUpdate}/bin/nix-config-update";
+    upgrade = "${smartUpgrade}/bin/smart-upgrade";
     u = "upgrade";
     rb = "rebuild";
     hm = "hmrebuild";
 
-    # Backup aliases
     backup-all = "bash -c 'trap \"kill 0 2>/dev/null\" EXIT; (while sleep 15; do sudo systemctl kill -s USR1 --kill-who=main restic-backups-nas.service restic-backups-gdrive-shared.service 2>/dev/null || true; done) & sudo systemctl start --no-block restic-backups-nas.service restic-backups-gdrive-shared.service && echo \"Backups started. Auto-pinging progress every 15s. (Press Ctrl+C to stop watching):\" && journalctl --output=with-unit -u restic-backups-nas.service -u restic-backups-gdrive-shared.service -f | grep --line-buffered -v \"signal SIGUSR1\" | grep --line-buffered -v \"]: /\"'";
     backup-nas = "bash -c 'trap \"kill 0 2>/dev/null\" EXIT; (while sleep 15; do sudo systemctl kill -s USR1 --kill-who=main restic-backups-nas.service 2>/dev/null || true; done) & sudo systemctl start --no-block restic-backups-nas.service && echo \"NAS Backup started. Auto-pinging progress every 15s. (Press Ctrl+C to stop watching):\" && journalctl -u restic-backups-nas.service -f | grep --line-buffered -v \"signal SIGUSR1\" | grep --line-buffered -v \"]: /\"'";
     backup-gdrive = "echo \"Manually triggering Server-Side Mirror from Shared Drive to Personal Drive...\" && sudo rclone sync -v --drive-server-side-across-configs --config /run/agenix/rclone-conf gdrive_shared_drive:/backups/pc-angelo gdrive:/backups/pc-angelo";

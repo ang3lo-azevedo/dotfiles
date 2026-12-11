@@ -9,7 +9,7 @@
     "nixosModules"
     "overlays"
     "ciphey"
-    "hayabusa" # nixpkgs packages Yamato Security's hayabusa as hayabusa-sec
+    "hayabusa" # nixpkgs calls it hayabusa-sec
     "nordvpn"
     "openlogi"
     "zapfast"

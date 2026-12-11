@@ -1,6 +1,6 @@
 {pkgs, ...}: let
-  # Percentage taken off the brightness set by hand, from a black screen ("0") to a white one ("100"),
-  # for each time-of-day name below. This works from the first start: nothing has to be learned.
+  # Percentage taken off the manual brightness, from a black screen ("0") to a white one ("100"),
+  # for each time-of-day name below. Applies from the first start, no learning needed.
   predictor.manual.thresholds = {
     night = {
       "0" = 30;

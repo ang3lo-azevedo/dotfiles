@@ -46,7 +46,6 @@ in {
   time.hardwareClockInLocalTime = true;
 
   boot = {
-    # CachyOS BORE kernel (x86-64-v3)
     kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-bore-lto-x86_64-v3;
 
     initrd = {
@@ -55,7 +54,7 @@ in {
         allowDiscards = true;
       };
       systemd = {
-        # HACK: Remove pkgs.openssl workaround once Nixpkgs fixes libssl.so.4 missing in initrd
+        # Drop openssl once nixpkgs puts libssl.so.4 in the initrd
         storePaths = [
           pkgs.libxcrypt-legacy
           pkgs.openssl
@@ -63,7 +62,6 @@ in {
       };
     };
 
-    # Enable Plymouth for a nice boot splash screen
     plymouth = {
       enable = true;
       extraConfig = ''
@@ -72,7 +70,6 @@ in {
     };
   };
 
-  # Enable USB device multiplexing
   services.usbmuxd.enable = true;
 
   age = {
@@ -146,7 +143,6 @@ in {
     !include ${config.age.secrets.nix_access_tokens.path}
   '';
 
-  # WiFi profiles for the laptop
   networking.networkmanager.ensureProfiles = {
     environmentFiles = [config.age.secrets.wifi-env.path];
     profiles = {
@@ -183,7 +179,7 @@ in {
     };
   };
 
-  # Force the symlinks to be created if NixOS setup-etc skips them
+  # setup-etc sometimes skips these symlinks
   systemd.tmpfiles.rules = [
     "L+ /etc/chromium - - - - /etc/static/chromium"
     "L+ /etc/helium - - - - /etc/static/helium"

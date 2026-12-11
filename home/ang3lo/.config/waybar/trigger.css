@@ -1,6 +1,5 @@
-/* The bar is non-exclusive, so it sits over windows. GTK grows it to fit the
-   label's font, which left a 23px strip eating clicks on title bars and tabs;
-   zero font, padding and min-height keep it at the configured 1px. */
+/* The bar is non-exclusive and sits over windows. GTK grows it to fit the label's
+   font, leaving a 23px strip that eats clicks on title bars: keep it at 1px */
 * {
     font-size: 0;
     min-height: 0;

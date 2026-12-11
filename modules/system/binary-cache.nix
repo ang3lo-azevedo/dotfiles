@@ -1,5 +1,5 @@
 {
-  # System binary caches (keep in sync with nixConfig in flake.nix)
+  # keep in sync with nixConfig in flake.nix
   nix.settings = {
     extra-substituters = [
       "https://ang3lo.cachix.org"

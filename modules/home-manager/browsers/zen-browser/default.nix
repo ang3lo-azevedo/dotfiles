@@ -14,10 +14,8 @@ in {
     ./searxng-cookies.nix
   ];
 
-  # installs.ini maps browser installation hashes to profiles and takes priority
-  # over profiles.ini. Stale entries pointing to old profiles cause sessions to
-  # open the wrong profile (no cookies/logins). Clear it whenever it doesn't
-  # reference ang3lo so Firefox rebuilds it correctly from profiles.ini.
+  # installs.ini overrides profiles.ini, and a stale entry opens the wrong
+  # profile (no cookies or logins). Firefox regenerates it when missing.
   home.activation.zenBrowserInstalls = lib.hm.dag.entryAfter ["writeBoundary"] ''
     _installs="$HOME/.config/zen/installs.ini"
     if [ -f "$_installs" ] && ! grep -q "Default=${profileName}" "$_installs" 2>/dev/null; then
@@ -25,8 +23,8 @@ in {
     fi
   '';
 
-  # search.json.mozlz4 inspects zen-beta/lib/*/application.ini; keep it local so
-  # Nix doesn't upload zen-beta-bin-unwrapped (~412 MiB) to eu.nixbuild.net.
+  # search.json.mozlz4 reads zen-beta/lib/*/application.ini; building it remotely
+  # would upload zen-beta-bin-unwrapped (~412 MiB) to nixbuild.net
   home.file."${config.xdg.configHome}/zen/${profileName}/search.json.mozlz4".source = lib.mkForce (
     config.programs.zen-browser.profiles.${profileName}.search.file.overrideAttrs (old: {
       preferLocalBuild = true;
@@ -40,8 +38,7 @@ in {
 
   programs.zen-browser = {
     enable = true;
-    # zen-beta-bin-unwrapped just copies a ~412 MiB unpacked tarball and runs
-    # autoPatchelfHook; keep it local instead of uploading the source to nixbuild.net.
+    # only copies a ~412 MiB tarball and patchelfs it: not worth uploading to nixbuild.net
     unwrappedPackage =
       (inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.beta-unwrapped.override {
         inherit (config.programs.zen-browser) policies enablePrivateDesktopEntry;
@@ -57,8 +54,7 @@ in {
         extensions.packages = builtins.filter (p: p != null) (
           builtins.map (v: v.firefoxPackage) (builtins.attrValues config.my.browsers.extensions)
         );
-        # Imported as plain attrsets, not modules: settings.nix returns an attrset of
-        # about:config prefs, search.nix returns the search engine configuration.
+        # plain attrsets, not modules
         settings =
           import ./settings.nix
           // lib.optionalAttrs (config.my.browsers.insecureOriginsAsSecure != []) {
@@ -71,7 +67,6 @@ in {
           };
         search = import ./search.nix {inherit pkgs config;};
 
-        # Force all Zen UI animations to be very fast
         userChrome = ''
           * {
             transition-duration: 0.1s !important;
@@ -84,9 +79,7 @@ in {
           }
         '';
 
-        # Force an empty userContent to completely override Stylix's web page theming.
-        # This keeps Stylix for the Zen Browser UI, but prevents it from forcing black
-        # backgrounds on websites.
+        # keeps stylix on the browser UI but off web pages
         userContent = pkgs.lib.mkForce "";
       }
       // import ./spaces {inherit (pkgs) lib;};

@@ -9,7 +9,6 @@
       };
     };
 
-    # NM delegates all Wi-Fi operations to iwd: scanning, association, key negotiation
     networkmanager.wifi.backend = "iwd";
   };
 }

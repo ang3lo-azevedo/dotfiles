@@ -38,7 +38,7 @@
         "exec": "~/.config/waybar/scripts/waybar-clock-calendar.sh",
         "restart-interval": 1,
         "return-type": "json",
-        "on-click": "ghostty -e khal interactive",
+        "on-click": "ghostty +new-window -e khal interactive",
         "on-scroll-up": "~/.config/waybar/scripts/waybar-toggle.sh EXTERNAL_OUTPUT",
         "reverse-scrolling": true,
         "reverse-mouse-scrolling": false

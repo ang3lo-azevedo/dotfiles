@@ -20,7 +20,7 @@
           7
         ];
       };
-      # Keep 3 generations to stay within ESP size limits
+      # the ESP is small
       configurationLimit = 3;
     };
     loader.systemd-boot = {

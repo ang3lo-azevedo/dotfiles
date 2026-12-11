@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Outputs JSON for the mic-privacy Waybar module.
-# Shows the mic icon (with active apps in tooltip) when any app is recording.
-# Empty output hides the module entirely.
+# Waybar module: mic icon while any app records, with the apps in the tooltip
 PATH="/run/current-system/sw/bin:$HOME/.nix-profile/bin:$PATH"
 
 apps=$(pw-dump 2>/dev/null | jq -r '

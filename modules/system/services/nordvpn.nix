@@ -3,7 +3,7 @@
 
   users.users.ang3lo.extraGroups = ["nordvpn"];
 
-  # Previous custom service ran as root; nixpkgs runs nordvpnd as user nordvpn
+  # state is still root-owned from an old custom service, nixpkgs runs nordvpnd as nordvpn
   systemd.tmpfiles.rules = [
     "Z /var/lib/nordvpn 0750 nordvpn nordvpn - -"
   ];

@@ -1,4 +1,4 @@
-# Force android-studio unwrapped derivation to unpack locally instead of remote builders
+# Unpack locally instead of uploading the archive to remote builders
 _: prev: {
   android-studio = prev.android-studio.override {
     stdenv =

@@ -10,12 +10,11 @@
 @define-color accent #ffffff;
 
 * {
-  font-family: "JetBrainsMono Nerd Font";
+  font-family: "Lilex Nerd Font", "Apple Color Emoji", sans-serif;
   font-size: 14px;
   font-weight: 400;
 }
 
-/* Control Center */
 .control-center {
   background: #000000;
   color: #eeeeee;
@@ -44,7 +43,6 @@
   background: #2a2a2a;
 }
 
-/* DND Widget */
 .control-center .widget-dnd {
   color: #eeeeee;
   font-size: 14px;
@@ -67,7 +65,6 @@
   border-radius: 4px;
 }
 
-/* MPRIS Widget */
 .widget-mpris {
   background: transparent;
   padding: 8px;
@@ -102,7 +99,6 @@
   background: #3a3a3a;
 }
 
-/* Volume Widget */
 .widget-volume {
   background: transparent;
   padding: 4px 8px;
@@ -144,7 +140,6 @@
   min-height: 10px;
 }
 
-/* Backlight Widget */
 .widget-backlight {
   background: transparent;
   padding: 4px 8px;
@@ -186,7 +181,6 @@
   min-height: 10px;
 }
 
-/* Nightlight Slider Widget */
 .widget-slider > label {
   font-size: 14px;
   color: #eeeeee;
@@ -236,7 +230,6 @@
   min-height: 10px;
 }
 
-/* Buttons Grid Widget (wlsunset) */
 .widget-buttons-grid {
   background: #1a1a1a;
   padding: 8px;
@@ -293,7 +286,6 @@
   color: #000000;
 }
 
-/* Menubar Widget */
 .widget-menubar {
   background: transparent;
   padding: 4px;
@@ -349,7 +341,6 @@
   background: #1a1a1a;
 }
 
-/* Inhibitors Widget */
 .widget-inhibitors {
   margin: 8px;
   font-size: 14px;
@@ -367,17 +358,14 @@
   background: #2a2a2a;
 }
 
-/* Generic styles - Minimal */
 .close-button {
   border-radius: 4px;
 }
 
-/* Critical notifications */
 .notification.critical {
   border-left: 3px solid #ff6b6b;
 }
 
-/* Text styles */
 .summary {
   font-size: 14px;
   font-weight: 600;
@@ -395,7 +383,6 @@
   color: #eeeeee;
 }
 
-/* Notification Styles - Fuzzel inspired */
 .notification {
   background: #161616;
   color: #ffffff;
@@ -431,7 +418,6 @@
   font-size: 11px;
 }
 
-/* Notification actions */
 .notification .notification-action {
   background: #262626;
   color: #ffffff;
@@ -445,7 +431,6 @@
   background: #333333;
 }
 
-/* Close button */
 .notification .close-button {
   background: #262626;
   color: #ffffff;
@@ -459,7 +444,6 @@
   background: #333333;
 }
 
-/* Remove background behind notifications */
 .notification-row {
   background: transparent;
   margin: 0;
@@ -470,7 +454,6 @@
   background: transparent;
 }
 
-/* Additional hover states */
 .notification-row:hover .notification {
   background: #262626;
 }
@@ -479,7 +462,6 @@
   background: #262626;
 }
 
-/* Notification group styling */
 .notification-group {
   background: transparent;
 }

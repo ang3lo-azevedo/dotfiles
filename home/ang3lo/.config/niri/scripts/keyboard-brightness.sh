@@ -1,6 +1,5 @@
 #!/usr/bin/env sh
-# samsung-galaxybook::kbd_backlight is the sysfs LED device exposed by the
-# samsung-galaxybook kernel driver; the name differs from generic kbd_backlight
+# The samsung-galaxybook driver does not use the generic kbd_backlight name
 max_brightness=$(brightnessctl -d samsung-galaxybook::kbd_backlight m | cut -d '%' -f 1)
 current_brightness=$(brightnessctl -d samsung-galaxybook::kbd_backlight g | cut -d '%' -f 1)
 

@@ -2,6 +2,7 @@
   imports = [
     ./mpv/mpv.nix
     #./davinci-resolve
+    ./aurora.nix
     ./grayjay.nix
     ./aiostreams-desktop.nix
     #./stremio.nix

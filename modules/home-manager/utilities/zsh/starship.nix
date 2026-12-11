@@ -4,7 +4,6 @@
     enableZshIntegration = true;
     settings = {
       add_newline = true;
-      # Custom format: directory, git branch, git status, command duration, line break, prompt character
       format = "$directory$git_branch$git_status$cmd_duration$line_break$character";
 
       character = {
@@ -17,7 +16,7 @@
       };
 
       package = {
-        disabled = true; # Disable package version display
+        disabled = true;
       };
 
       git_branch = {
@@ -36,7 +35,6 @@
       git_status = {
         format = "([$all_status$ahead_behind]($style) )";
         style = "bold red";
-        # Text labels for git status
         conflicted = "conflicted ";
         ahead = "⇡\\($count\\) ";
         behind = "⇣\\($count\\) ";
@@ -51,13 +49,13 @@
       };
 
       hostname = {
-        ssh_only = true; # Only show hostname when connected via SSH
+        ssh_only = true;
         format = "[$hostname](bold blue) ";
         disabled = false;
       };
 
       cmd_duration = {
-        min_time = 10000; # Only show duration if command takes > 10s
+        min_time = 10000;
         format = " took [$duration](bold yellow)";
       };
     };

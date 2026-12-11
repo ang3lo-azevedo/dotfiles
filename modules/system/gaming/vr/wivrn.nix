@@ -1,5 +1,5 @@
 {pkgs, ...}: let
-  # Patch xrizer to allow action manifest path changes (required by NomaiVR)
+  # NomaiVR changes the action manifest path, which xrizer asserts against
   xrizer = pkgs.xrizer.overrideAttrs (old: {
     postPatch =
       (old.postPatch or "")
@@ -13,7 +13,6 @@ in {
   services.wivrn = {
     enable = true;
     openFirewall = true;
-    # WiVRn with patched xrizer in default OpenVR search path
     package = pkgs.wivrn.override {inherit xrizer;};
     autoStart = true;
   };

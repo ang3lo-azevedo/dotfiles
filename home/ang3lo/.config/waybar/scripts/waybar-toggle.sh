@@ -17,6 +17,6 @@ DIFF=$((NOW - LAST_RUN))
 
 if [ "$DIFF" -gt 200 ]; then
 	# Signal waybar alone: signalling the whole service cgroup also kills the
-	# modules' long-running exec children (swaync-client), freezing their output.
+	# modules' long-running exec children (swaync-client), freezing their output
 	pkill -USR1 -f "^waybar -c /tmp/waybar-${1}\.jsonc "
 fi

@@ -1,6 +1,6 @@
 {pkgs, ...}: let
-  # dirb installs share/wordlists/dirb as a relative symlink to ../dirb/wordlists,
-  # which breaks when wordlists strips share/dirb; link directly to the store path.
+  # dirb's own share/wordlists/dirb is a relative symlink that breaks once
+  # wordlists drops share/dirb
   dirbWordlists = pkgs.runCommand "dirb-wordlists" {} ''
     mkdir -p "$out/share/wordlists"
     ln -s "${pkgs.dirb}/share/dirb/wordlists" "$out/share/wordlists/dirb"
@@ -19,7 +19,7 @@ in {
   environment.systemPackages = [wordlists];
   environment.pathsToLink = ["/share/wordlists"];
 
-  # Expose standard Kali/FHS wordlist path (/usr/share/wordlists/dirb/common.txt, etc.)
+  # Kali-style /usr/share/wordlists
   systemd.tmpfiles.rules = [
     "d /usr/share 0755 root root -"
     "L+ /usr/share/wordlists - - - - ${wordlists}/share/wordlists"

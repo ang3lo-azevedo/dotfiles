@@ -1,3 +1,2 @@
-# Temporary build fixes for upstream nixpkgs packages until fixes land upstream
-# (Fixes for rayburst, flare-signal, owmods-gui, and pwninit have all landed upstream)
+# Temporary build fixes for nixpkgs packages until they land upstream
 _: _: {}

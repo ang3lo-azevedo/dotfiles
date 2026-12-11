@@ -9,7 +9,7 @@
   };
 
   home.file.".latexmkrc".text = ''
-    # Use lualatex for better font support
+    # lualatex for system fonts
     $pdflatex = 'lualatex %O %S';
     $pdf_mode = 1;
   '';

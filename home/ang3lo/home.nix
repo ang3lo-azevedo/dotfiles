@@ -8,7 +8,7 @@
       EDITOR = "zeditor";
       BROWSER = "zen-beta";
       TERMINAL = "ghostty";
-      EXPLORER = "$TERMINAL -e yazi";
+      EXPLORER = "$TERMINAL +new-window -e yazi";
       MUSIC_PLAYER = "spotify";
       DISCORD = "sunbird";
       YOUTUBE_PLAYER = "grayjay";
@@ -23,6 +23,6 @@
   programs.home-manager.enable = true;
 
   stylix.overlays.enable = false;
-  # Home Manager master tracks 27.05 while Stylix master still declares release 26.11.
+  # Home Manager master is on 27.05 while Stylix master still declares 26.11
   stylix.enableReleaseChecks = false;
 }

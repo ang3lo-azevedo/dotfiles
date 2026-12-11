@@ -6,7 +6,7 @@
   mkSymlink = path: config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nix-config/home/ang3lo/.config/${path}";
 in {
   programs.fuzzel.enable = true;
-  # Disable stylix theming so the hand-crafted fuzzel.ini colors are not overwritten
+  # fuzzel.ini sets its own colors
   stylix.targets.fuzzel.enable = false;
 
   # mkOutOfStoreSymlink points at the live repo path so edits to fuzzel.ini take effect

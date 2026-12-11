@@ -7,7 +7,6 @@
       ];
     };
 
-    # Keep 3 days of generations
     gc = {
       automatic = true;
       dates = "daily";
@@ -19,6 +18,5 @@
     };
   };
 
-  # Cap systemd journal size
   services.journald.settings.Journal.SystemMaxUse = "200M";
 }

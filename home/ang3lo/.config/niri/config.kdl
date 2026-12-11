@@ -9,7 +9,7 @@ include "monitor.kdl"
 environment {
     TERMINAL "ghostty"
     EDITOR "zeditor"
-    EXPLORER "${TERMINAL} -e yazi"
+    EXPLORER "${TERMINAL} +new-window -e yazi"
     SYSTEM_MONITOR "${TERMINAL} --class=app.btop -e btop"
     UPGRADE "${TERMINAL} --class=app.upgrade -e zsh -ic 'u; exec zsh'"
     EDIT_CONFIG "${EDITOR} /home/ang3lo/nix-config"
@@ -111,6 +111,7 @@ input {
 
 
 
+
         map-to-output "eDP-1"
     }
 
@@ -140,7 +141,7 @@ input {
     // focus-follows-mouse  max-scroll-amount="0%"
 
     // focus-follows-mouse // Automatically focus windows under the mouse pointer
-    workspace-auto-back-and-forth // Enable workspace back & forth switching
+    workspace-auto-back-and-forth
 }
 
 // You can configure outputs by their name, which you can find
@@ -369,10 +370,8 @@ layout {
     struts {
         left -10
         right -10
-        // A negative top strut pulls windows up into the area reserved by the
-        // waybar layer-shell panel. The panel sits on the "top" layer and takes
-        // the pointer there, so the first rows of a window stop responding to
-        // clicks. Keep this at 0 so the window area starts below the bar.
+        // A negative top strut pulls windows under waybar, which takes the
+        // pointer there: their first rows stop responding to clicks
         top -10
         bottom -10
     }
@@ -383,17 +382,15 @@ layout {
 // which may be more convenient to use.
 // See the binds section below for more spawn examples.
 
-// Update DBus environment for Wayland and current desktop
 spawn-at-startup "dbus-update-activation-environment" "--systemd" "WAYLAND_DISPLAY" "XDG_CURRENT_DESKTOP"
 
 //spawn-at-startup "syshud"
-// Background
 spawn-at-startup "swaybg" "-c" "#000000"
 
-// Top bar - started by systemd waybar.service (graphical-session.target)
+// Started by waybar.service
 // spawn-at-startup "waybar"
 
-// Notification and notification center daemon with hot-reload
+// Notifications
 spawn-at-startup "~/.config/swaync/scripts/start-swaync.sh"
 
 // Idle management
@@ -407,17 +404,11 @@ spawn-at-startup "wl-paste" "--watch" "cliphist" "store"
 // Night light
 spawn-at-startup "~/.config/waybar/scripts/wlsunset.sh"
 
-// Auto-expand new windows: disabled. expand-column-to-available-width falls
-// back to toggle_full_width() (100% of the working area) whenever the
-// previously active column isn't fully on screen next to the new one, per
-// niri's own source (src/layout/scrolling.rs, expand_column_to_available_width).
-// Running that on every window open, unconditionally, is what was forcing a
-// newly opened window to fullscreen instead of sharing the screen with the
-// window already there.
+// Off: expand-column-to-available-width falls back to full width whenever the
+// previous column isn't fully on screen, so new windows took the whole screen
 // spawn-at-startup "~/.config/niri/scripts/auto-expand.sh"
 
-// Auto-start applications - restore previous session or start default apps
-// Handled by nirinit plugin, except the laptop screen apps below
+// nirinit restores the session, except the laptop screen apps
 spawn-at-startup "~/.config/niri/scripts/right-screen.sh"
 
 // Rebuilds the multi-monitor layout on hotplug
@@ -516,8 +507,7 @@ window-rule {
     default-column-width { fixed 800; }
 }
 
-// The upgrade terminal (Mod+Ctrl+Shift+U) opens maximized so the pull/rebuild
-// output is readable at full width.
+// Upgrade terminal (Mod+Ctrl+Shift+U)
 window-rule {
     match app-id=r#"^app\.upgrade$"#
     open-maximized true
@@ -546,11 +536,12 @@ window-rule {
     open-on-output "Microstep MSI MP165 E6 PE5M176502678"
 }
 
-// GTA VI (VIctory-xmem). Matched by monitor name because the connector name
-// changes when the eGPU is reattached
+// GTA VI (larp). By monitor name, connectors change when the eGPU is
+// reattached. Fixed-size windows open floating by default.
 window-rule {
-    match app-id=r#"^victory\.exe$"#
+    match app-id=r#"^larp\.exe$"#
     open-on-output "Microstep MSI G27C4 E2 Unknown"
+    open-floating false
     open-fullscreen true
 }
 
@@ -626,15 +617,12 @@ binds {
 
     // Suggested binds for running programs: terminal, app launcher, screen locker.
     Mod+Shift+1 hotkey-overlay-title="Show Hotkey Overlay" { show-hotkey-overlay; }
-    Mod+T hotkey-overlay-title="Open a Terminal" { spawn "sh" "-c" "eval \"exec ${TERMINAL}\""; }
-    // Copilot key (keyd one-shot leader) then U -> keyd emits KEY_F13 -> system update.
-    // Under xkb's evdev keymap KEY_F13 carries the keysym XF86Tools (not "F13"), so the
-    // bind must name XF86Tools or niri never receives it. The Copilot key holds Meta+Shift
-    // around the f23, so keyd emits those modifiers with the key: bind both the bare and
-    // modified forms so a slow U (mods already released) or a fast U (mods still held) land.
+    Mod+T hotkey-overlay-title="Open a Terminal" { spawn "sh" "-c" "eval \"exec ${TERMINAL} +new-window\""; }
+    // Copilot+U: keyd emits KEY_F13, which xkb's evdev keymap maps to XF86Tools.
+    // The Copilot key holds Meta+Shift, so the modified form catches a fast U
     XF86Tools hotkey-overlay-title="Upgrade System (Copilot+U)" { spawn "sh" "-c" "eval \"exec ${UPGRADE}\""; }
     Mod+Shift+XF86Tools repeat=false { spawn "sh" "-c" "eval \"exec ${UPGRADE}\""; }
-    // Copilot then N -> keyd emits KEY_F14 (keysym XF86Launch5) -> open the nix config.
+    // Copilot+N: keyd emits KEY_F14, keysym XF86Launch5
     XF86Launch5 hotkey-overlay-title="Edit Nix Config (Copilot+N)" { spawn "sh" "-c" "eval \"exec ${EDIT_CONFIG}\""; }
     Mod+Shift+XF86Launch5 repeat=false { spawn "sh" "-c" "eval \"exec ${EDIT_CONFIG}\""; }
     Ctrl+Shift+Escape hotkey-overlay-title="System Monitor" { spawn "sh" "-c" "eval \"exec ${SYSTEM_MONITOR}\""; }
@@ -916,10 +904,8 @@ binds {
     Mod+Shift+P { spawn "~/.config/scripts/display/monitor-brightness.sh" "off"; }
 }
 
-// Written by egpu-disconnect to make niri let go of the eGPU before it is
-// detached. niri cannot survive a GPU disappearing while it holds it.
+// written by egpu-disconnect so niri lets go of the eGPU before unplugging
 include optional=true "/run/user/1000/niri-egpu-ignore.kdl"
 
-// Written before niri starts. With renderOnEgpu in egpu-disconnect.nix it
-// renders on the eGPU when that is connected at login; otherwise it is empty
+// written before niri starts, see renderOnEgpu in egpu-disconnect.nix
 include optional=true "/run/user/1000/niri-egpu-render.kdl"

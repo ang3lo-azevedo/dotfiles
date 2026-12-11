@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Loaded verbatim into a writeShellApplication (see dns.nix); the shebang is a
-# comment there and only marks the target shell for shellcheck and shfmt.
+# dns.nix loads this into writeShellApplication, the shebang is only for shellcheck/shfmt
 if [ "$(id -u)" -ne 0 ]; then
 	exec sudo "$0" "$@"
 fi
@@ -23,7 +22,7 @@ portal_on() {
 		exit 1
 	fi
 
-	# nmcli joins multiple DNS servers with " | "; resolved wants them space-separated.
+	# nmcli separates servers with " | "
 	dns=$(nmcli -g IP4.DNS device show "$iface" | tr '|' ' ')
 	if [ -z "${dns// /}" ]; then
 		echo "captive-dns: $iface was handed no DNS servers, nothing to switch to" >&2
@@ -31,8 +30,8 @@ portal_on() {
 	fi
 
 	mkdir -p "$(dirname "$drop_in")"
-	# Empty assignments reset the lists from the main resolved.conf before we
-	# replace them, so 127.0.0.1 (dnscrypt-proxy) no longer shadows the portal DNS.
+	# empty assignments reset the lists from resolved.conf, otherwise 127.0.0.1
+	# still shadows the portal DNS
 	{
 		echo "[Resolve]"
 		echo "DNS="

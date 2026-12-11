@@ -1,4 +1,4 @@
-# Build AppImage unpacks locally instead of uploading them to remote builders
+# Unpack AppImages locally instead of uploading them to remote builders
 _: prev: {
   appimageTools = prev.appimageTools.override {
     runCommand = name: env: cmd:

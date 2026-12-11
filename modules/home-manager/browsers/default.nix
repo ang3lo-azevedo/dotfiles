@@ -13,6 +13,7 @@
 
   home.packages = [
     pkgs.ladybird
+    pkgs.orion-browser-linux
     (pkgs.ungoogled-chromium.override {
       commandLineArgs = lib.concatStringsSep " " (
         import ./chromium-flags.nix {inherit pkgs config lib;}

@@ -3,17 +3,16 @@
   config,
   ...
 }: {
-  force = true; # Needed for nix to overwrite search settings on rebuild
+  force = true;
   default = config.my.browsers.search.name;
   engines = {
     "${config.my.browsers.search.name}" = {
       urls = [{template = config.my.browsers.search.url;}];
       icon = config.my.browsers.search.icon;
-      updateInterval = 24 * 60 * 60 * 1000; # every day
+      updateInterval = 24 * 60 * 60 * 1000;
       definedAliases = ["@sx"];
     };
 
-    # My nixos Option and package search shortcut
     mynixos = {
       name = "My NixOS";
       urls = [
@@ -29,7 +28,7 @@
       ];
 
       icon = "${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake.svg";
-      definedAliases = ["@nx"]; # Keep in mind that aliases defined here only work if they start with "@"
+      definedAliases = ["@nx"]; # must start with "@"
     };
   };
 }

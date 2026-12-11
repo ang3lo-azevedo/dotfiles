@@ -48,7 +48,7 @@
         zlib
         ncurses5
 
-        # FIX: Add legacy libcrypt for prebuilt Android tools
+        # Prebuilt Android tools link against libcrypt.so.1
         libxcrypt-legacy
       ];
 
@@ -56,7 +56,6 @@
       with pkgs; [
         zlib
         ncurses5
-        # FIX: Ensure 32-bit/64-bit compatibility for libcrypt if needed
         libxcrypt-legacy
 
         freetype
@@ -72,12 +71,11 @@
       export ANDROID_JAVA_HOME=${pkgs.jdk17.home}
       #export LD_LIBRARY_PATH=/usr/lib:/usr/lib32
 
-      # Use a writable git config location
+      # The global git config is read-only inside the FHS env
       mkdir -p "$PWD/.build-config/git"
       export GIT_CONFIG_GLOBAL="$PWD/.build-config/git/config"
       export GIT_CONFIG_SYSTEM=/dev/null
 
-      # Initialize git config if it doesn't exist
       if [ ! -f "$GIT_CONFIG_GLOBAL" ]; then
         git config --global include.path "/run/secrets/git_config" 2>/dev/null || true
         git config --global color.ui auto 2>/dev/null || true

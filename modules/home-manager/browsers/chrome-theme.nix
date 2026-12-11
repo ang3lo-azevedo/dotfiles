@@ -6,9 +6,7 @@
 }: let
   inherit (config.lib.stylix) colors;
 
-  # Helper to convert a #RRGGBB hex string into a Chrome-compatible RGB array
   hexToRGB = hex: let
-    # Ensure no # prefix
     cleanHex = lib.strings.removePrefix "#" hex;
     r = builtins.fromTOML "a = 0x${builtins.substring 0 2 cleanHex}";
     g = builtins.fromTOML "a = 0x${builtins.substring 2 2 cleanHex}";

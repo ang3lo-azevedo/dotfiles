@@ -7,10 +7,8 @@
   host = "searxng.pi.at.eu.org";
   now = "cast(strftime('%s', 'now') as integer)";
   ts = "${now} * 1000000";
-  # Cookie DB schema 17 stores expiry in milliseconds (timestamps stay in
-  # microseconds). A value in seconds is read as a 1970 date, so the row is
-  # dropped as expired and takes the site-set cookie it replaced with it.
-  # 400 days is the browser's own lifetime cap for cookies.
+  # cookie DB schema 17 stores expiry in ms (timestamps stay in µs): seconds read
+  # as 1970 and the row is dropped. 400 days is the browser's own cookie cap.
   expiry = "(${now} + 400 * 86400) * 1000";
 
   # sameSite=256 (unset) and schemeMap=2 (https) match what the site itself sets.
@@ -41,9 +39,7 @@
     url_formatting = "pretty";
   };
 
-  # Insert cookies for every container context so preferences apply regardless
-  # of which space (and thus which Firefox container) SearXNG is opened from.
-  # originAttributes="" is the default (no container); "^userContextId=N" is container N.
+  # no container plus container 1, so the prefs apply in every space
   contexts = ["" "^userContextId=1"];
 
   # Single transaction: a locked database fails once instead of once per row,
@@ -61,14 +57,12 @@
     fi
   '';
 in {
-  # Runs at each home-manager activation; fails visibly if the browser is open.
+  # fails if the browser is open, the login service below retries
   home.activation.searxngCookies = lib.hm.dag.entryAfter ["writeBoundary"] ''
     $DRY_RUN_CMD ${applyScript}
   '';
 
-  # Runs early in every graphical session, before the browser is open, so the
-  # activation-time failure (browser was running during `home-manager switch`)
-  # is always recovered on the next login.
+  # runs before the browser starts
   systemd.user.services.searxng-cookies = {
     Unit = {
       Description = "Write SearXNG preference cookies to Zen Browser profile";

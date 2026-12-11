@@ -17,14 +17,11 @@
   };
 
   nix = {
-    # Relies on the account setting ignore-cache-failures=true: without it
-    # nixbuild.net fails otherwise-successful builds when its cachix upload fails.
+    # needs ignore-cache-failures=true on the account, or a failed cachix upload
+    # fails the build
     distributedBuilds = true;
 
-    # When a build is dispatched to eu.nixbuild.net, let the remote fetch that build's
-    # inputs from binary caches itself instead of uploading them over this machine's
-    # slow uplink. Cuts upload traffic on every rebuild, not just for local-pinned
-    # packages: only uncached paths (locally built or vendor FODs) still get copied up.
+    # the remote pulls inputs from caches instead of over the slow uplink
     settings.builders-use-substitutes = true;
 
     buildMachines = [

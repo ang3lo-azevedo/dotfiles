@@ -133,19 +133,18 @@
       cp -rL ${zenFile "extensions"} $profile/extensions
 
       # the settings name these fonts and Windows has neither
-      for family in ${lib.escapeShellArgs (map (font: font.name) fonts)}; do
+      for family in ${lib.escapeShellArgs (lib.unique (map (font: font.name) fonts))}; do
         found=
         while read -r font; do
           if fc-scan --format '%{family[0]}\n' "$font" | grep -xF "$family" >/dev/null; then
-            cp "$font" $out/fonts/
+            install -m 644 "$font" $out/fonts/
             found=1
           fi
-        done < <(find -L ${lib.concatMapStringsSep " " (font: "${font.package}") fonts} -name '*.[ot]tf')
+        done < <(find -L ${lib.concatStringsSep " " (lib.unique (map (font: "${font.package}") fonts))} -name '*.[ot]tf')
         [ -n "$found" ]
       done
     '';
 
-  # Run tool installation at first logon
   toolsLauncher = pkgs.writeText "windows-forensics-launch.ps1" ''
     $ErrorActionPreference = 'Continue'
     $script = Get-PSDrive -PSProvider FileSystem |
@@ -195,9 +194,9 @@
       grep -q EncodedCommand cd/autounattend.xml
       sed -i 's#msiexec /i F:\\spice-webdavd-x64-latest.msi /quiet /passive /qn#cmd /c rem skip webdavd#' cd/autounattend.xml
       sed -i 's#msiexec /i F:\\spice-vdagent-x64-0.10.0.msi /quiet /passive /qn#cmd /c rem skip vdagent#' cd/autounattend.xml
-      # Use the inbox basic display driver instead of the VirtIO-GPU driver.
+      # inbox basic display driver instead of VirtIO-GPU
       sed -i 's#.*pnputil.*/add-driver.*viogpudo.*#<CommandLine>cmd /c rem skip viogpudo</CommandLine>#' cd/autounattend.xml
-      # Allow interactive user setup for 24H2 compatibility
+      # 24H2 needs interactive user setup
       sed -i '/<SkipUserOOBE>/d;/<SkipMachineOOBE>/d' cd/autounattend.xml
       sed -i '/<AutoLogon>/,/<\/AutoLogon>/d' cd/autounattend.xml
       sed -i '/<UserAccounts>/,/<\/UserAccounts>/d' cd/autounattend.xml
@@ -246,8 +245,7 @@
       ];
       smbios.mode = "sysinfo";
     };
-    # Spoofed SMBIOS data so the guest reports a real physical laptop instead of
-    # a QEMU/KVM virtual machine.
+    # SMBIOS of a real laptop instead of QEMU/KVM's
     sysinfo = {
       type = "smbios";
       bios = {
@@ -604,7 +602,7 @@ in {
     "org/virt-manager/virt-manager/vms/${lib.replaceStrings ["-"] [""] uuid}".resize-guest = 1;
   };
 
-  # Fetch ISO outside the Nix store to keep closure size small
+  # downloaded outside the Nix store to keep the closure small
   systemd.user.services.windows-forensics-iso = {
     Unit.Description = "Download the Windows 11 LTSC ISO for the windows-forensics VM";
     Install.WantedBy = ["default.target"];

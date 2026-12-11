@@ -6,11 +6,7 @@
 }: {
   imports = [inputs.impermanence.nixosModules.impermanence];
 
-  # Wipe /root subvolume on every boot before it is mounted.
-  # Using script (not ExecStart) so the initrd module handles the path automatically.
-  # path includes btrfs-progs so the btrfs binary is available in the initrd.
-  # Note: if switching to tmpfs root (see disko.nix), remove this service and the
-  # storePaths below: tmpfs never persists so no rollback script is needed.
+  # drop this and the rollback service with a tmpfs root (see disko.nix)
   boot.initrd.systemd.storePaths = [pkgs.btrfs-progs pkgs.coreutils pkgs.util-linux];
   boot.initrd.systemd.services.rollback = {
     description = "Rollback BTRFS root subvolume to a clean state";
@@ -57,7 +53,7 @@
       "/var/lib/iwd"
       # fingerprint enrollment data for fprintd
       "/var/lib/fprint"
-      # Gaze face enrollments, downloaded models, and configuration
+      # gaze face enrollments and models
       "/var/lib/gaze"
       "/var/cache/gaze"
       "/etc/gaze"
@@ -72,7 +68,7 @@
       "/var/lib/libvirt"
       # systemd-pcrlock stores PCR policy files used to unseal the TPM at boot
       "/var/lib/pcrlock.d"
-      # dnscrypt-proxy blocklist and resolver cache (StateDirectory uses /var/lib/private)
+      # DynamicUser puts dnscrypt-proxy's state here
       "/var/lib/private/dnscrypt-proxy"
     ];
     files = [

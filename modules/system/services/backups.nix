@@ -38,20 +38,17 @@
     gdrive-shared = "rclone:gdrive_shared_drive:/backups/pc-angelo";
   };
 
-  # Shared constraints for all network-dependent backup/check services.
   networkACService = {
     wants = ["network-online.target"];
     after = ["network-online.target"];
 
-    # Skip backup on battery, avoids draining the battery and slowing the machine mid-backup
     unitConfig.ConditionACPower = true;
 
-    # Allow at most one catch-up run per 12-hour window when Persistent=true fires after a missed timer
+    # one catch-up run per 12h when Persistent=true fires for a missed timer
     startLimitIntervalSec = 12 * 60 * 60;
     startLimitBurst = 1;
   };
 
-  # Send a desktop notification as ang3lo from a root service.
   desktopNotify = urgency: title: body: ''
     ${pkgs.util-linux}/bin/runuser -u ang3lo -- \
       env DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus \
@@ -72,7 +69,7 @@ in {
 
   systemd.services = lib.mkMerge (
     [
-      # Server-side GDrive mirror immediately after the Shared Drive backup completes.
+      # mirror to the personal drive server-side
       {
         restic-backups-gdrive-shared.postStart = ''
           echo "Restic backup complete! Triggering Google Server-Side Sync to personal drive..."
@@ -83,12 +80,10 @@ in {
       }
     ]
     ++ lib.mapAttrsToList (name: repo: {
-      # Hook start/success/failure notifications onto each backup job.
       "restic-backups-${name}" =
         networkACService
         // {
-          # Show a different notification if the backup is overdue (machine was off at the
-          # scheduled time and Persistent=true triggered a catch-up run).
+          # overdue means Persistent=true is catching up a missed run
           preStart = ''
             mkdir -p /persist/var/lib/restic
             state_file=/persist/var/lib/restic/last-run-${name}
@@ -132,7 +127,6 @@ in {
         serviceConfig.Type = "oneshot";
       };
 
-      # Weekly integrity check for each repo.
       "restic-check-${name}" =
         networkACService
         // {
@@ -145,8 +139,7 @@ in {
             };
           environment.RCLONE_CONFIG = rcloneConf;
           script = ''
-            # --read-data-subset=2.5% reads a random 2.5% of pack files each week,
-            # covering the full repo over ~40 weeks without a large bandwidth spike
+            # a random 2.5% each week covers the repo in ~40 weeks without a bandwidth spike
             ${pkgs.restic}/bin/restic --repo ${lib.escapeShellArg repo} \
               --password-file ${resticPassword} check --read-data-subset=2.5%
           '';

@@ -1,3 +1,8 @@
+/*
+ * Sunbird themes Discord Phoenix's native UI from this fixed set of variables
+ * only: selectors and per-element rules are ignored. Discord draws the Home
+ * logo and server initials in white on the accent, so a white accent hides them.
+ */
 :root {
   --bg-tertiary: @base00@;
   --bg-secondary: @base00@;
@@ -19,15 +24,15 @@
   --bg-base-secondary: @base00@;
   --bg-base-tertiary: @base00@;
 
-  --accent-color: @base07@;
-  --brand-500: @base07@;
-  --brand-experiment: @base07@;
-  --accent-1: @base07@;
-  --accent-2: @base06@;
-  --button-filled-brand-background: @base07@;
-  --control-primary-background-default: @base07@;
-  --control-primary-text-default: @base00@;
-  --text-brand: @base00@;
+  --accent-color: @base03@;
+  --brand-500: @base03@;
+  --brand-experiment: @base03@;
+  --accent-1: @base03@;
+  --accent-2: @base03@;
+  --button-filled-brand-background: @base03@;
+  --control-primary-background-default: @base03@;
+  --control-primary-text-default: @base07@;
+  --text-brand: @base07@;
 
   --text-normal: @base05@;
   --text-primary: @base05@;

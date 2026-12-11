@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# mpv-workspace.sh - Open mpv on the workspace right above the browser's in Niri
+# Open mpv on the workspace right above the browser's in Niri
 # A window rule cannot do this: open-on-workspace only takes a named workspace,
 # and the browser sits on a numbered one that moves around with the monitors.
 

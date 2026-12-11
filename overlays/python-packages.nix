@@ -1,7 +1,6 @@
 final: prev: let
   customOverrides = _pyFinal: pyPrev:
     {
-      # Import our complex angr packaging fixes (commented out due to missing pyxdia in nixpkgs)
     }
     // (import ./angr.nix final _pyFinal pyPrev);
 in {

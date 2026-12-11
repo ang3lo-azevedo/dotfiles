@@ -3,7 +3,6 @@
 CACHE_FILE="$HOME/.cache/wlsunset_location.json"
 mkdir -p "$(dirname "$CACHE_FILE")"
 
-# Try to fetch current location
 RETRIES=5
 counter=0
 CONTENT=""
