@@ -9,6 +9,5 @@
     inputs.nix-gaming.nixosModules.platformOptimizations
   ];
 
-  # The nix-gaming cache is declared once in modules/system/binary-cache.nix.
-  # Repeating it here made it appear twice in the resolved substituter list.
+  # nix-gaming cache lives in binary-cache.nix
 }

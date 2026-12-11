@@ -17,15 +17,13 @@
     };
 
     pam.services = {
-      # Enable fingerprint authentication for system services
       sudo.fprintAuth = true;
       swaylock.fprintAuth = true;
       greetd.fprintAuth = true;
       polkit.fprintAuth = true;
 
-      # fprintd only returns success/failure. This optional module supplies
-      # the TPM-unsealed keyring password to pam_gnome_keyring so fingerprint
-      # login auto-unlocks the keyring, without deciding authentication itself.
+      # fprintd gives no password, so the keyring one is unsealed from the TPM
+      # for pam_gnome_keyring. Optional, it never decides auth
       login = {
         fprintAuth = true;
         enableGnomeKeyring = true;
@@ -34,7 +32,7 @@
           tpm_keyring_authtok = {
             control = "optional";
             modulePath = "${pkgs.tpm-keyring-unlock}/lib/security/pam_tpm_keyring_authtok.so";
-            # Nixpkgs places pam_gnome_keyring at 12200 in this stack.
+            # pam_gnome_keyring is at 12200
             order = 12199;
           };
         };
@@ -42,18 +40,16 @@
     };
   };
 
-  # HACK: remove this overlay once joshuagrisham/libfprint egismoc-sdcp is merged
-  # upstream and nixpkgs packages a version that includes it.
+  # HACK: drop once joshuagrisham/libfprint egismoc-sdcp is merged and in nixpkgs
   nixpkgs.overlays = [
     (_: prev: {
       libfprint = prev.libfprint.overrideAttrs (old: {
         src = inputs.libfprint-src;
 
-        # Nixpkgs patches target the upstream source tree and don't apply to this
-        # fork and cause patchPhase to fail.
+        # nixpkgs patches don't apply to the fork
         patches = [];
 
-        # Add support for 1c7a:05a5 if not present
+        # add 1c7a:05a5
         postPatch = ''
           sed -i "/subdir('tests')/d" meson.build
           sed -i "/subdir('examples')/d" meson.build
@@ -66,8 +62,7 @@
         doCheck = false;
         doInstallCheck = false;
 
-        # This fork dropped the meson "tests" option. Passing it causes an
-        # "Unknown options" build error, so strip it from what nixpkgs sets.
+        # the fork dropped the meson tests option
         mesonFlags = lib.remove "-Dtests=false" old.mesonFlags;
       });
     })

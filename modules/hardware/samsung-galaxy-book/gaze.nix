@@ -14,10 +14,8 @@
     });
 
     settings = {
-      # Use webcam loopback node
       cameras.rgb = "/dev/video${toString config.hardware.samsungGalaxyBook.webcamFixBook5.loopbackVideoNr}";
 
-      # Encrypt enrolled face templates with TPM
       storage.encrypt_templates = true;
     };
 
@@ -25,6 +23,6 @@
     pam.defaultServices = ["polkit-1"];
   };
 
-  # Keep login off gaze: camera relay only starts within the user session
+  # not on login: the camera relay only starts inside the session
   security.pam.services.swaylock.gaze.enable = true;
 }

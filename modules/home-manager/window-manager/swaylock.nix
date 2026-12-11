@@ -1,5 +1,8 @@
 {
-  programs.swaylock.enable = true;
+  programs.swaylock = {
+    enable = true;
+    settings.font = "Lilex Nerd Font";
+  };
 
   /*
      xdg.configFile."swaylock" = {

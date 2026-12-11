@@ -1,10 +1,5 @@
-# Single source of truth for extensions shared across editors.
-# Antigravity: reads this list and symlinks each package from the Nix store directly
-#   into ~/.antigravity-ide/extensions, then regenerates extensions.json on activation.
-# Cursor: reads this list and calls `cursor --install-extension` for each ID on activation.
-# To add an extension to all editors at once, add its "publisher.name" ID here.
+# extensions shared by the VS Code family of editors
 {
-  # List of extension IDs in format: "publisher.extension-name"
   extensionIds = [
     # .NET Install Tool
     "ms-dotnettools.vscode-dotnet-runtime"
@@ -93,7 +88,7 @@
     # Log File Highlighter
     "emilast.logfilehighlighter"
 
-    # LTeX+ - LanguageTool grammar/spell checking (maintained fork of valentjn.vscode-ltex)
+    # LTeX+ (maintained fork of valentjn.vscode-ltex)
     "ltex-plus.vscode-ltex-plus"
 
     # Makefile Tools

@@ -1,5 +1,9 @@
-{pkgs, ...}: {
-  home.packages = with pkgs.unstable; [
-    binutils
+{
+  lib,
+  pkgs,
+  ...
+}: {
+  home.packages = [
+    (lib.setPrio 15 pkgs.unstable.binutils)
   ];
 }

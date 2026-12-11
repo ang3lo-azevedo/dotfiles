@@ -44,7 +44,7 @@ in {
     settings = lib.mkForce {};
   };
 
-  # Deploy writable config file for lact
+  # lact needs a writable config
   system.activationScripts.lactSettings = ''
     configDir="/etc/lact"
     configPath="$configDir/config.yaml"

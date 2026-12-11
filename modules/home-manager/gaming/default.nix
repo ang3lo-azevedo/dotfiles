@@ -10,7 +10,6 @@
     ./prismlauncher.nix
     ./hookshot.nix
     ./lichii-shader-sync.nix
-    ./VIctory-xmem.nix
     ./larp.nix
     ./vr
     ./emulators

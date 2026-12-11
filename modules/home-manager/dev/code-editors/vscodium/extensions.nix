@@ -1,5 +1,4 @@
 {pkgs, ...}: let
-  # Import shared extension IDs
   sharedExtensions = import ../shared-extensions.nix;
   marketplace = pkgs.nix-vscode-extensions.vscode-marketplace;
 
@@ -11,7 +10,6 @@
   ];
 
   vscodiumOnlyExtensionIds = [
-    # Snyk Security
     "snyk-security.snyk-vulnerability-scanner"
   ];
 
@@ -19,7 +17,6 @@
     builtins.filter (extId: !(builtins.elem extId aiExtensionIds)) sharedExtensions.extensionIds
     ++ vscodiumOnlyExtensionIds;
 
-  # Map extension IDs to nix-vscode-extensions packages
   extensionIdToPackage = extId: let
     parts = pkgs.lib.splitString "." extId;
     publisher = builtins.head parts;

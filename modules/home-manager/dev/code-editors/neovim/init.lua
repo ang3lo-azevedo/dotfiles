@@ -116,7 +116,6 @@ vim.g.have_nerd_font = nixCats 'have_nerd_font'
 
 -- Make line numbers default
 vim.opt.number = true
--- Relative line numbers (matches the Zed relative_line_numbers setting).
 vim.opt.relativenumber = true
 
 -- Enable mouse mode, can be useful for resizing splits for example!
@@ -126,10 +125,8 @@ vim.opt.mouse = 'a'
 vim.opt.showmode = false
 
 -- Sync clipboard between OS and Neovim.
--- Both unnamed and plus registers sync with the system clipboard.
 vim.opt.clipboard = 'unnamed,unnamedplus'
 
--- Explicit Wayland clipboard provider using wl-clipboard
 if vim.env.WAYLAND_DISPLAY then
   vim.g.clipboard = {
     name = 'wl-clipboard',
@@ -187,7 +184,6 @@ vim.opt.scrolloff = 10
 -- [[ Basic Keymaps ]]
 --  See `:help vim.keymap.set()`
 
--- Clipboard keymaps: explicitly yank selection or line to system clipboard
 vim.keymap.set({ 'n', 'v' }, '<leader>y', '"+y', { desc = '[Y]ank to system clipboard' })
 vim.keymap.set('n', '<leader>Y', '"+Y', { desc = '[Y]ank line to system clipboard' })
 
@@ -238,7 +234,6 @@ vim.api.nvim_create_autocmd('TextYankPost', {
   end,
 })
 
--- Generate a commit message with Antigravity (Gemini), on <M-a>.
 vim.api.nvim_create_autocmd('FileType', {
   desc = 'antigravity commit message on <M-a>',
   group = vim.api.nvim_create_augroup('commit-msg-antigravity', { clear = true }),
@@ -277,10 +272,6 @@ vim.api.nvim_create_autocmd('FileType', {
   end,
 })
 
--- Generate a commit message with claude haiku, mirroring the Zed alt-l task.
--- In a git commit buffer, <M-l> pipes the staged (or working) diff through the
--- claude CLI and inserts the subject/body at the top. Needs `claude` on PATH
--- (it is, via home.packages) and a network call.
 vim.api.nvim_create_autocmd('FileType', {
   desc = 'claude-haiku commit message on <M-l>',
   group = vim.api.nvim_create_augroup('commit-msg-claude', { clear = true }),
@@ -726,7 +717,6 @@ require('nixCatsUtils.lazyCat').setup(nixCats.pawsible { 'allPlugins', 'start', 
           --
           -- This may be unwanted, since they displace some of your code
           if client and client.server_capabilities.inlayHintProvider and vim.lsp.inlay_hint then
-            -- On by default (matches the Zed inlay_hints.enabled setting); toggle with <leader>th.
             vim.lsp.inlay_hint.enable(true, { bufnr = event.buf })
             map('<leader>th', function()
               vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled())
@@ -754,8 +744,7 @@ require('nixCatsUtils.lazyCat').setup(nixCats.pawsible { 'allPlugins', 'start', 
       --        For example, to see the options for `lua_ls`, you could go to: https://luals.github.io/wiki/settings/
       -- NOTE: nixCats: there is help in nixCats for lsps at `:h nixCats.LSPs` and also `:h nixCats.luaUtils`
       local servers = {}
-      -- LSPs for the languages used in the Zed config. Binaries come from nix
-      -- (see lspsAndRuntimeDeps in default.nix), not mason.
+      -- binaries come from nix (lspsAndRuntimeDeps in default.nix), not mason
       servers.clangd = {}
       servers.gopls = {}
       servers.pyright = {}
@@ -920,7 +909,6 @@ require('nixCatsUtils.lazyCat').setup(nixCats.pawsible { 'allPlugins', 'start', 
       'hrsh7th/cmp-nvim-lsp',
       'hrsh7th/cmp-path',
 
-      -- GitHub Copilot completion source for nvim-cmp
       {
         'zbirenbaum/copilot-cmp',
         config = function()
@@ -928,7 +916,6 @@ require('nixCatsUtils.lazyCat').setup(nixCats.pawsible { 'allPlugins', 'start', 
         end,
       },
 
-      -- VS Code-like pictograms for completion items
       'onsails/lspkind.nvim',
     },
     config = function()
@@ -966,7 +953,6 @@ require('nixCatsUtils.lazyCat').setup(nixCats.pawsible { 'allPlugins', 'start', 
           -- Select the [p]revious item
           ['<C-p>'] = cmp.mapping.select_prev_item(),
 
-          -- Super-Tab mapping: navigates cmp popup menu, expands snippets, or falls back to indent
           ['<Tab>'] = cmp.mapping(function(fallback)
             if cmp.visible() then
               cmp.select_next_item()
@@ -1028,13 +1014,10 @@ require('nixCatsUtils.lazyCat').setup(nixCats.pawsible { 'allPlugins', 'start', 
     end,
   },
 
-  { -- Colorscheme.
-    -- NOTE: nixCats: under nix this is themed from the system stylix base16
-    -- palette (passed in as nixCats('base16')) via mini.base16, so neovim matches
-    -- the rest of the desktop. Outside nix it falls back to tokyonight.
+  { -- stylix base16 via mini.base16 under nix, tokyonight otherwise
     'folke/tokyonight.nvim',
     priority = 1000, -- Make sure to load this before all the other start plugins.
-    dependencies = { 'echasnovski/mini.nvim' }, -- mini.base16 must be available
+    dependencies = { 'echasnovski/mini.nvim' },
     config = function()
       local base16 = require('nixCatsUtils').isNixCats and nixCats 'base16' or nil
       local palette = nil
@@ -1054,7 +1037,7 @@ require('nixCatsUtils.lazyCat').setup(nixCats.pawsible { 'allPlugins', 'start', 
         end
       end
 
-      -- Ensure editor background matches Zed's #0a0a0a deep dark background
+      -- keep off pure black, same background as Zed
       if palette and (palette.base00 == '#000000' or palette.base00 == '000000' or palette.base00 == '#121212') then
         palette.base00 = '#0a0a0a'
         palette.base01 = '#111111'

@@ -9,6 +9,8 @@
     inputs.nixcord.homeModules.nixcord
   ];
 
+  stylix.targets.nixcord.fonts.enable = false;
+
   # Make config files writable for apps that panic on read-only configs
   home.activation.fixConfigFiles = lib.hm.dag.entryAfter ["linkGeneration"] ''
     for config_file in \
@@ -21,6 +23,19 @@
         rm "$config_file"
         cp "$real_file" "$config_file"
         chmod 644 "$config_file"
+      fi
+    done
+  '';
+
+  # drop last switch's copies first, or -b backs them up on every switch.
+  # They are regenerated from Nix anyway
+  home.activation.dropConfigCopies = lib.hm.dag.entryBefore ["checkLinkTargets"] ''
+    for config_file in \
+      "$HOME/.config/equibop/settings.json" \
+      "$HOME/.config/equibop/settings/settings.json" \
+      "$HOME/.config/equibop/settings/quickCss.css"; do
+      if [ -f "$config_file" ] && [ ! -L "$config_file" ]; then
+        rm "$config_file"
       fi
     done
   '';
@@ -71,7 +86,6 @@
     };
     equibop = {
       enable = true;
-      # Wrap equibop with PipeWire screen/camera capture and Wayland decorations
       package = let
         wrapEquibop = eq:
           (pkgs.symlinkJoin {

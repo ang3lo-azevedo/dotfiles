@@ -1,11 +1,9 @@
 #!/usr/bin/env bash
 
-# This script fetches the latest CRX files for your Chromium extensions,
-# computes their hashes, and writes them to hashes.json for Nix.
+# fetch the latest CRX of every extension and write their hashes to hashes.json
 
 cd "$(dirname "$0")" || exit 1
 
-# Read all chromeId fields from the nix files in this directory
 IDS=$(grep -h -oP 'chromeId\s*=\s*"\K[^"]+' ./*.nix | sort -u)
 
 echo "{" >hashes.json

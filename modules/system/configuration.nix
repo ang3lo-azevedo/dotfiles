@@ -24,11 +24,10 @@
 
   services.openssh.enable = true;
 
-  # Enable SSD TRIM (Critical for maintaining NVMe/SSD performance and lifespan)
   services.fstrim.enable = true;
 
   # Allow unfree packages
-  # gtk2 is deprecated/broken in current nixpkgs but still required by lutris.
+  # gtk2 is marked broken but lutris still needs it
   nixpkgs = {
     config = {
       allowUnfree = true;
@@ -46,8 +45,7 @@
       "root"
       "ang3lo"
     ];
-    # Custom system feature "local" prevents lightweight wrappers, FHS rootfs,
-    # and AppImage extractions from being offloaded over SSH to eu.nixbuild.net.
+    # "local" keeps wrappers, FHS rootfs and AppImage extraction off eu.nixbuild.net
     system-features = [
       "benchmark"
       "big-parallel"
@@ -55,22 +53,16 @@
       "nixos-test"
       "local"
     ];
-    # These cap local builds only: anything nixbuild.net (see
-    # modules/system/nixbuild) cannot take still runs on this machine.
-    # "auto" jobs times unlimited cores oversubscribes the 8 cores against a
-    # desktop session that already holds ~22GB, which drove the kernel OOM
-    # killer and heavy swap thrashing. Cap total workers at roughly core count.
+    # caps local builds only. "auto" jobs with unlimited cores oversubscribed the 8
+    # cores next to a ~22GB desktop session and caused OOM kills and swap thrashing
     max-jobs = 2;
     cores = 4;
-    # Fetch substitutions in parallel while building.
     http-connections = 128;
-    # cache.nixos.org often has HTTP/2 framing issues causing retries.
+    # cache.nixos.org often hits HTTP/2 framing errors
     http2 = false;
-    # Prevent indefinitely stalled downloads and connections
     connect-timeout = 10;
     stalled-download-timeout = 30;
     download-attempts = 3;
-    # Use hard links in the store to save disk space during builds.
     keep-outputs = true;
   };
 

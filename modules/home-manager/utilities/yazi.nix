@@ -112,23 +112,29 @@
         path="$4"
         out="$5"
 
-        # --gtk-single-instance=false forces a standalone ghostty window instead
-        # of handing the command to the running ghostty daemon. Under single
-        # instance mode "ghostty -e" returns immediately, so termfilechooser reads
-        # its (still empty) result file before yazi writes the selection and the
-        # file dialog does nothing. Standalone mode blocks until yazi exits.
-        term="ghostty --gtk-single-instance=false -e"
+        # "+new-window" hands the command to the running daemon and returns at
+        # once, before yazi writes the selection. Waiting
+        # on a marker the shell drops on exit keeps the instant window without
+        # termfilechooser reading an empty result.
+        done_marker="$out.done"
+        rm -f "$done_marker"
+        run() {
+            ghostty +new-window -e /bin/sh -c 'trap "touch \"\$0\"" EXIT HUP INT TERM; "$@"' \
+                "$done_marker" ${pkgs.yazi}/bin/yazi "$@"
+            while [ ! -e "$done_marker" ]; do sleep 0.05; done
+            rm -f "$done_marker"
+        }
 
         if [ "$save" = "1" ]; then
-            $term ${pkgs.yazi}/bin/yazi --chooser-file="$out" "$path"
+            run --chooser-file="$out" "$path"
         elif [ "$directory" = "1" ]; then
-            $term ${pkgs.yazi}/bin/yazi --chooser-file="$out" --cwd-file="$out.1" "$path"
+            run --chooser-file="$out" --cwd-file="$out.1" "$path"
             if [ ! -s "$out" ] && [ -s "$out.1" ]; then
                 cat "$out.1" > "$out"
             fi
             rm -f "$out.1"
         else
-            $term ${pkgs.yazi}/bin/yazi --chooser-file="$out" "$path"
+            run --chooser-file="$out" "$path"
         fi
       '';
     };

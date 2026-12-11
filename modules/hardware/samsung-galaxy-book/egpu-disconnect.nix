@@ -1,7 +1,6 @@
 {pkgs, ...}: let
-  # Composite on the eGPU when it is connected at login (niri-egpu-render
-  # below). Off: measured no fps gain in GTA VI, which is CPU-bound, and with
-  # it on the eGPU can only be detached after logging out
+  # niri renders on the eGPU if it's there at login. Off: no fps gain in GTA VI
+  # and the eGPU can then only be detached after logging out
   renderOnEgpu = false;
 
   egpu-disconnect = pkgs.writeShellApplication {
@@ -41,8 +40,7 @@
       fi
 
       if [ "$(id -u)" -ne 0 ]; then
-        # niri refuses to ignore the device it renders with, so the release
-        # below would only time out
+        # niri can't drop its render device
         if [ -s "/run/user/$(id -u)/niri-egpu-render.kdl" ] && pgrep -u "$(id -u)" -x niri > /dev/null; then
           echo "niri has been rendering on the eGPU since this session started," >&2
           echo "and cannot let go of it while it runs. Do NOT unplug the cable." >&2
@@ -51,15 +49,14 @@
           exit 1
         fi
 
-        # Must match the include at the end of the niri config
+        # same path as the include in the niri config
         ignore_file="/run/user/$(id -u)/niri-egpu-ignore.kdl"
 
-        # niri keeps an output off even after it gets the card back, so an
-        # aborted disconnect would leave those screens dark
+        # niri doesn't turn outputs back on by itself
         turned_off=()
         turn_back_on() {
           local output
-          # Give niri time to take the card back after the config reload
+          # let niri pick the card back up
           sleep 2
           for output in "''${turned_off[@]}"; do
             echo "Turning $output back on..."
@@ -82,9 +79,8 @@
           done
           sleep 2
 
-          # Turning the outputs off is not enough: niri keeps a renderer open
-          # on every GPU and crashes when the card vanishes under it. Ignoring
-          # the device makes niri drop it cleanly while it still works
+          # niri keeps a renderer on every GPU and crashes if one vanishes,
+          # so make it ignore the card first
           nodes=()
           for dev in "''${devices[@]}"; do
             for node in "$dev"/drm/card* "$dev"/drm/renderD*; do
@@ -137,8 +133,7 @@
         status=0
         sudo "$0" || status=$?
 
-        # Cleared even on failure: a card that is still there goes back to
-        # niri, and the next eGPU to attach is picked up normally
+        # clear it even on failure so niri takes the card back
         : > "$ignore_file"
         if [ "$status" -ne 0 ]; then turn_back_on; fi
 
@@ -151,9 +146,7 @@
 
       echo "Safely disconnecting eGPU..."
 
-      # LACT keeps the card's render node open to read its sensors, which the
-      # check below would refuse. It is started again on exit either way, and
-      # then manages whichever GPUs are still there
+      # LACT holds the render node open for its sensors
       if systemctl is-active --quiet lactd.service; then
         echo "Stopping LACT..."
         systemctl stop lactd.service
@@ -176,10 +169,8 @@
         done
       done
 
-      # A program that still has the card open keeps the removed device alive.
-      # Its card number and connector names then stay taken, so the card comes
-      # back as card2 with DP-4 instead of DP-3 and the monitor layout no
-      # longer applies
+      # anything still holding the card makes it come back as card2/DP-4
+      # and breaks the monitor layout
       for dev in "''${devices[@]}"; do
         for node in "$dev"/drm/card* "$dev"/drm/renderD*; do
           [ -e "$node" ] || continue
@@ -221,11 +212,8 @@
     '';
   };
 
-  # niri composites on the GPU it starts with, which is the iGPU by default.
-  # The external screens hang off the eGPU, so every frame of a game on the
-  # eGPU crossed the Thunderbolt link twice: to the iGPU and back. niri only
-  # reads render-drm-device at startup, so the choice is made here, before it
-  # starts. Never fails, so niri always starts
+  # niri only reads render-drm-device at startup, so pick it before niri starts.
+  # Never fails, niri must always start
   niri-egpu-render = pkgs.writeShellScript "niri-egpu-render" ''
     out=$1
     : > "$out"
@@ -237,11 +225,10 @@
       fi
     done
     [ -n "$gpu" ] || exit 0
-    # Left registered after the link dropped by itself (see egpu-disconnect)
+    # stale device after the link dropped
     [ "$(od -An -tx2 -N2 "$gpu/config" 2>/dev/null | tr -d ' ')" != ffff ] || exit 0
 
-    # A card plugged in just before logging in can still be getting its BAR
-    # resized (egpu-rebar) and amdgpu bound
+    # egpu-rebar may still be resizing/binding it
     for _ in $(seq 60); do
       for node in "$gpu"/drm/renderD*; do
         if [ -e "$node" ]; then
@@ -256,15 +243,13 @@
 in {
   environment.systemPackages = [egpu-disconnect];
 
-  # Off still empties the file: /run/user outlives a logout when the user
-  # manager keeps running, and a stale choice would apply at the next start
+  # empty it when off, /run/user can outlive a logout
   systemd.user.services.niri.serviceConfig.ExecStartPre =
     if renderOnEgpu
     then ["-${niri-egpu-render} %t/niri-egpu-render.kdl"]
     else ["-${pkgs.coreutils}/bin/truncate -s 0 %t/niri-egpu-render.kdl"];
 
-  # Keep the niri includes present, so niri does not warn about them on every
-  # config reload. Empty means no device is ignored / the default renderer
+  # niri warns on reload if the includes are missing
   systemd.user.tmpfiles.rules = [
     "f %t/niri-egpu-ignore.kdl 0644 - - -"
     "f %t/niri-egpu-render.kdl 0644 - - -"

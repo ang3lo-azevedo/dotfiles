@@ -1,5 +1,5 @@
-# Keep pure binary extractions, autoPatchelf, and lightweight wrappers
-# on the local machine instead of sending large archives to remote builders.
+# Binary extractions and light wrappers: cheaper to build locally than to upload
+# their large sources to remote builders
 final: prev: let
   pinLocal = pkg:
     pkg.overrideAttrs (old: {
@@ -53,9 +53,9 @@ in {
   gdsdecomp = pinLocal prev.gdsdecomp;
   harbor = pinLocal prev.harbor;
   archi = pinLocal prev.archi;
+  aurora = pinLocal prev.aurora;
   aiostreams-desktop = pinLocal prev.aiostreams-desktop;
   sunbird = pinLocal prev.sunbird;
-  VIctory-fxceless = pinLocal prev.VIctory-fxceless;
   kytyps5 = pinLocal prev.kytyps5;
   anyps5 = pinLocal prev.anyps5;
   cura-appimage = pinLocal prev.cura-appimage;

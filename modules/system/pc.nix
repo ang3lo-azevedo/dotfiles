@@ -3,7 +3,7 @@
   pkgs,
   ...
 }: {
-  # Desktop-only NixOS modules applied only to pc-angelo.
+  # desktop-only, pc-angelo
   imports = [
     ./dev
     ./display-manager
@@ -24,11 +24,10 @@
       variant = "";
     };
 
-    # Enable PCSC daemon for smart card readers
     pcscd.enable = true;
   };
 
-  # Configure console keymap and font for HiDPI screens (makes LUKS prompt readable)
+  # big enough to read the LUKS prompt on HiDPI
   console = {
     keyMap = "pt-latin1";
     earlySetup = true;
@@ -76,9 +75,8 @@
     };
   };
 
-  # Enable firmware loading for all devices
   hardware.enableAllFirmware = true;
 
-  # Allow dynamically linked, non-Nix binaries (e.g. IntelliJ Copilot agent) to run.
+  # for prebuilt binaries like the IntelliJ Copilot agent
   programs.nix-ld.enable = true;
 }

@@ -5,21 +5,114 @@
 }: let
   appleColorEmojiPackage = inputs.berberman.packages.${pkgs.stdenv.hostPlatform.system}.apple-emoji;
 in {
+  fonts.fontconfig = {
+    enable = true;
+
+    # Apple Color Emoji must beat monochrome fallbacks (DejaVu Sans, Unifont) that
+    # also carry emoji glyphs; other emoji families, Noto included, alias to it.
+    configFile.apple-emoji = {
+      enable = true;
+      priority = 51;
+      text = ''
+        <?xml version="1.0"?>
+        <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+        <fontconfig>
+          <alias binding="strong">
+            <family>emoji</family>
+            <prefer><family>Apple Color Emoji</family></prefer>
+          </alias>
+          <alias binding="strong">
+            <family>Noto Color Emoji</family>
+            <prefer><family>Apple Color Emoji</family></prefer>
+          </alias>
+          <alias binding="strong">
+            <family>Twemoji Mozilla</family>
+            <prefer><family>Apple Color Emoji</family></prefer>
+          </alias>
+          <alias binding="strong">
+            <family>Twemoji</family>
+            <prefer><family>Apple Color Emoji</family></prefer>
+          </alias>
+          <alias binding="strong">
+            <family>Twitter Color Emoji</family>
+            <prefer><family>Apple Color Emoji</family></prefer>
+          </alias>
+          <alias binding="strong">
+            <family>Segoe UI Emoji</family>
+            <prefer><family>Apple Color Emoji</family></prefer>
+          </alias>
+          <alias binding="strong">
+            <family>EmojiOne Mozilla</family>
+            <prefer><family>Apple Color Emoji</family></prefer>
+          </alias>
+          <alias binding="strong">
+            <family>Noto Emoji</family>
+            <prefer><family>Apple Color Emoji</family></prefer>
+          </alias>
+
+          <alias binding="strong">
+            <family>sans-serif</family>
+            <prefer>
+              <family>Lilex Nerd Font</family>
+              <family>Apple Color Emoji</family>
+            </prefer>
+            <default>
+              <family>DejaVu Sans</family>
+            </default>
+          </alias>
+          <alias binding="strong">
+            <family>serif</family>
+            <prefer>
+              <family>Noto Serif</family>
+              <family>Apple Color Emoji</family>
+            </prefer>
+          </alias>
+          <alias binding="strong">
+            <family>monospace</family>
+            <prefer>
+              <family>Lilex Nerd Font Mono</family>
+              <family>Apple Color Emoji</family>
+            </prefer>
+            <default>
+              <family>JetBrainsMono Nerd Font Mono</family>
+            </default>
+          </alias>
+
+          <selectfont>
+            <rejectfont>
+              <pattern><patelt name="family"><string>Noto Color Emoji</string></patelt></pattern>
+              <pattern><patelt name="family"><string>Unifont</string></patelt></pattern>
+              <pattern><patelt name="family"><string>Unifont Upper</string></patelt></pattern>
+              <pattern><patelt name="family"><string>Unifont CSUR</string></patelt></pattern>
+            </rejectfont>
+          </selectfont>
+        </fontconfig>
+      '';
+    };
+  };
+
+  home.packages = [
+    pkgs.dejavu_fonts
+    pkgs.nerd-fonts.jetbrains-mono
+  ];
+
   stylix = {
     enable = true;
 
-    # Activate dark mode
     polarity = "dark";
 
     targets = {
-      zen-browser.colors.enable = true;
+      zen-browser = {
+        colors.enable = true;
+        # web pages keep the browser's own fallback fonts, Zen's UI still follows GTK
+        fonts.enable = false;
+      };
       vscode.colors.enable = false;
-      # rofi is not used (programs.rofi.enable is false), and stylix themes it through
-      # the pre-rename programs.rofi.font option, which warns on every evaluation
+      # rofi is unused, and its stylix target sets the renamed programs.rofi.font,
+      # which warns on every evaluation
       rofi.enable = false;
 
       gtk.extraCss = ''
-        /* Force all GTK animations to be very fast */
         * {
           transition-duration: 0.1s;
           animation-duration: 0.1s;
@@ -36,7 +129,7 @@ in {
         }
 
         .hotkey-overlay {
-          font-family: "JetBrainsMono Nerd Font";
+          font-family: "Lilex Nerd Font", "Apple Color Emoji", sans-serif;
           font-size: 14px;
           background-color: #000000;
           color: #ffffff;
@@ -63,13 +156,13 @@ in {
       };
 
       sansSerif = {
-        package = pkgs.noto-fonts;
-        name = "Noto Sans";
+        package = pkgs.nerd-fonts.lilex;
+        name = "Lilex Nerd Font";
       };
 
       monospace = {
-        package = pkgs.nerd-fonts.jetbrains-mono;
-        name = "JetBrainsMono Nerd Font Mono";
+        package = pkgs.nerd-fonts.lilex;
+        name = "Lilex Nerd Font Mono";
       };
 
       emoji = {
@@ -78,27 +171,25 @@ in {
       };
     };
 
-    # Custom base16 color scheme: pitch-dark OLED black (000000) for all system windows,
-    # with muted, non-vibrant syntax colors (easy on the eyes, avoids fluorescent glare).
     base16Scheme = {
       # Zed rejects the generated theme without it: "unspecified" is not a valid appearance
       variant = "dark";
-      base00 = "000000"; # Default Background (Pitch Black OLED for all desktop windows)
-      base01 = "0d0d0d"; # Lighter Background (status bars, line numbers, sidebars)
-      base02 = "1c1c1c"; # Selection Background
-      base03 = "686868"; # Comments, Invisibles, Line Highlighting (readable grey)
-      base04 = "999999"; # Dark Foreground (Used for status bars)
-      base05 = "d4d4d4"; # Default Foreground, Caret, Delimiters, Operators (soft off-white)
-      base06 = "ededed"; # Light Foreground (Not often used)
-      base07 = "ffffff"; # Light Background (Not often used)
-      base08 = "e06c75"; # Variables, XML Tags, Markup Link Text, Markup Lists, Diff Deleted (muted soft red)
-      base09 = "d19a66"; # Integers, Boolean, Constants, XML Attributes (muted peach/amber)
-      base0A = "e5c07b"; # Classes, Search Text (muted golden sand)
-      base0B = "98c379"; # Strings, Inherited Class, Markup Code, Diff Inserted (soft sage green)
-      base0C = "56b6c2"; # Support, Regular Expressions, Escape Characters, Markup Quotes (muted slate cyan/teal)
-      base0D = "61afef"; # Functions, Methods, Attribute IDs, Headings (soft calm sky blue)
-      base0E = "c678dd"; # Keywords, Storage, Selector, Markup Italic, Diff Changed (soft lavender purple)
-      base0F = "d884b8"; # Deprecated, Opening/Closing Embedded Language Tags (muted dusty rose)
+      base00 = "000000";
+      base01 = "0d0d0d";
+      base02 = "1c1c1c";
+      base03 = "686868";
+      base04 = "999999";
+      base05 = "d4d4d4";
+      base06 = "ededed";
+      base07 = "ffffff";
+      base08 = "e06c75";
+      base09 = "d19a66";
+      base0A = "e5c07b";
+      base0B = "98c379";
+      base0C = "56b6c2";
+      base0D = "61afef";
+      base0E = "c678dd";
+      base0F = "d884b8";
     };
   };
 }

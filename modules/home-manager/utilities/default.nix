@@ -27,7 +27,7 @@
     ./fastfetch.nix
     ./pavucontrol.nix
     ./qpwgraph.nix
-    ./nautilus.nix
+    ./nautilus
     ./network-manager-applet.nix
     #./trakt-scrobbler.nix TODO: Fix Trakt Scrobbler
     ./yazi.nix

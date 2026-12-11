@@ -1,13 +1,11 @@
 _: {
-  # Use IP addresses for NTP so the clock syncs at boot even when DNS is broken.
-  # Without this, dnscrypt-proxy fails TLS verification (cert "in the future") on boot
-  # because the hardware clock is wrong, DNS breaks, and NTP can't resolve hostnames
-  # to fix the clock, causing a boot-time deadlock.
+  # by IP: with a wrong hardware clock dnscrypt-proxy rejects TLS certs, so DNS
+  # is down until NTP has synced
   services.timesyncd = {
     enable = true;
     servers = [
-      "194.242.2.4" # Mullvad, reachable by IP, no DNS needed
-      "192.53.103.108" # PTB (Germany national metrology institute), reachable by IP, no DNS needed
+      "194.242.2.4" # Mullvad
+      "192.53.103.108" # PTB
     ];
     fallbackServers = [
       "0.nixos.pool.ntp.org"

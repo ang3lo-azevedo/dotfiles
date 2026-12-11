@@ -1,14 +1,14 @@
 {
   imports = [
-    ./bat.nix # A cat clone with syntax highlighting
-    ./direnv.nix # Per-directory environment variables
-    ./eza.nix # A modern replacement for ls
-    ./fzf.nix # Command-line fuzzy finder
-    ./ripgrep.nix # Fast recursive grep
-    ./shell-aliases.nix # Custom shell aliases
-    ./starship.nix # Customizable shell prompt
-    ./tealdeer.nix # tldr pages: short command examples
-    ./zoxide.nix # Smarter cd command
+    ./bat.nix
+    ./direnv.nix
+    ./eza.nix
+    ./fzf.nix
+    ./ripgrep.nix
+    ./shell-aliases.nix
+    ./starship.nix
+    ./tealdeer.nix
+    ./zoxide.nix
   ];
 
   programs.zsh = {
@@ -31,7 +31,6 @@
     };
 
     initContent = ''
-      # Load Gemini API age secrets if available
       for p in /run/agenix /run/secrets; do
         if [[ -z "$GOOGLE_GEMINI_BASE_URL" && -f "$p/gemini_base_url" ]]; then
           export GOOGLE_GEMINI_BASE_URL="$(< "$p/gemini_base_url")"

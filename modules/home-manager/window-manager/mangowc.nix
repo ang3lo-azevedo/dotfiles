@@ -85,7 +85,7 @@ in {
     };
   };
 
-  # Direct symlink to repository for live config editing
+  # links to the repo so edits apply without a rebuild
   home.activation.linkMangoConfig = lib.hm.dag.entryAfter ["writeBoundary"] ''
     $DRY_RUN_CMD rm -rf $HOME/.config/mango
     $DRY_RUN_CMD ln -sf ${mangoDir} $HOME/.config/mango

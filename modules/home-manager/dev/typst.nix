@@ -8,16 +8,15 @@
 in {
   home.packages = with pkgs; [
     typst
-    tinymist # standard typst LSP & preview engine
-    websocat # websocket bridge for preview tools
+    tinymist
+    websocat # typst preview
   ];
 
   # Reloads on its own whenever tinymist rewrites the PDF.
   programs.zathura = {
     enable = true;
     options = {
-      # Automatically copy selected text directly to the system clipboard (Ctrl+V)
-      # instead of only the X11/Wayland primary selection
+      # clipboard, not only the primary selection
       selection-clipboard = "clipboard";
     };
   };

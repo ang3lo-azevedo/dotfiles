@@ -38,7 +38,6 @@
     }
   );
 
-  # On-demand launcher for BloodHound CE and database services
   bloodhound-launch = pkgs.writeShellScriptBin "bloodhound" ''
     set -eu
 
@@ -98,7 +97,7 @@ in {
     '';
   };
 
-  # Services started on demand by bloodhound launcher
+  # started on demand by the launcher
   systemd.services = {
     postgresql.wantedBy = lib.mkForce [];
     neo4j.wantedBy = lib.mkForce [];

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Destroys active PipeWire video capture stream nodes to stop screenshare/camera access.
+# Stops screenshare and camera access by destroying PipeWire video capture streams
 PATH="/run/current-system/sw/bin:$HOME/.nix-profile/bin:$PATH"
 
 pw-dump 2>/dev/null |

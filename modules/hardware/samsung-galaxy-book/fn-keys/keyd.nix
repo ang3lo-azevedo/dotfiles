@@ -17,22 +17,17 @@ in {
         ids = ["0001:0001" "0000:0000"];
         settings = {
           main = {
-            # Samsung F1 Fn-function ('?'/help) emits 'help'; remap to f1 for niri bind.
+            # the F1 '?' key emits 'help'
             "help" = "f1";
-            # The laptop defaults to media keys: physical F9 emits 'kbdillumtoggle'
-            # and Fn+F9 emits 'f9'. Swap so F9 = F9 and Fn+F9 cycles backlight.
+            # F9 is the backlight key by default, swap it with Fn+F9
             "kbdillumtoggle" = "f9";
             "f9" = "command(cycle-kbd-backlight)";
-            # The Copilot key sends meta+shift+f23 as a momentary tap, so it cannot be
-            # held as a modifier. Use f23 as a one-shot leader: tap Copilot, then a
-            # letter, to fire an action (Copilot then U = system update).
+            # Copilot sends a momentary meta+shift+f23 and can't be held, so it
+            # works as a one-shot leader instead
             "f23" = "oneshot(copilot)";
           };
-          # Leader layer, active for the single keypress after the Copilot key. Each
-          # letter maps to a spare F-key that niri binds to a command. Note niri binds
-          # by xkb keysym, and the evdev keymap gives these F-keys XF86 symbols rather
-          # than F13.. names (f13 -> XF86Tools, f14 -> XF86Launch5, f15 -> XF86Launch6),
-          # so the niri side must name that keysym, not "F13".
+          # niri binds by keysym and these come out as XF86 names, not F13..:
+          # f13 -> XF86Tools, f14 -> XF86Launch5, f15 -> XF86Launch6
           copilot = {
             "u" = "f13";
             "n" = "f14";
@@ -42,13 +37,12 @@ in {
     };
   };
 
-  # Grant the input group write access to the touchpad inhibit sysfs file
-  # so ~/.config/niri/scripts/touchpad-toggle.sh can disable it without root.
+  # lets niri's touchpad-toggle.sh write the inhibit file without root
   services.udev.extraRules = ''
     SUBSYSTEM=="input", ATTRS{name}=="ZNT0001:00 14E5:E760 Touchpad", ACTION=="add", RUN+="${pkgs.coreutils}/bin/chmod g+w /sys%p/inhibited"
   '';
 
-  # Makes palm rejection work with keyd's virtual keyboard
+  # palm rejection with keyd's virtual keyboard
   # https://github.com/rvaiya/keyd/issues/723
   environment.etc."libinput/local-overrides.quirks".text = ''
     [Serial Keyboards]

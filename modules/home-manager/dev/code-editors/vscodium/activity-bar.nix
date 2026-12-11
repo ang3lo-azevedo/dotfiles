@@ -51,7 +51,6 @@
 
     con = sqlite3.connect(db)
 
-    # 1. Enforce Auxiliary Bar is Hidden
     aux_row = con.execute("SELECT value FROM ItemTable WHERE key = ?", (AUX_KEY,)).fetchone()
     if aux_row is None or aux_row[0] != "true":
         con.execute(
@@ -62,7 +61,6 @@
     else:
         aux_updated = False
 
-    # 2. Sync Pinned Viewlets
     row = con.execute("SELECT value FROM ItemTable WHERE key = ?", (KEY,)).fetchone()
     if row is None:
         if aux_updated:

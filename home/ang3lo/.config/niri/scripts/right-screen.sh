@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# right-screen.sh - Build the fixed laptop screen layout in Niri
+# Build the fixed laptop screen layout in Niri
 # Workspaces and widths come from the window rules in config.kdl; this only
 # launches the apps in the order their columns should appear.
 

@@ -93,7 +93,6 @@ fi
 
 if [ "$target" -gt 0 ] && systemctl --user is-active --quiet wluma; then
 	# wluma owns the brightness while it runs: dimming under it would be learned as a preference and drift.
-	# So we automatically pause wluma at night.
 	# Stopping it also takes its own dimming off the screens (wluma.nix): the brightness
 	# noted below as the one to come back to must not be one wluma had lowered
 	systemctl --user stop wluma

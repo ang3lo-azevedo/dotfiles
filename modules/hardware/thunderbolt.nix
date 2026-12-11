@@ -1,5 +1,4 @@
 _: {
-  # Thunderbolt security daemon, manages authorization. Unknown devices require
-  # manual approval via boltctl. Known devices are enrolled in its database.
+  # unknown devices need approval via boltctl
   services.hardware.bolt.enable = true;
 }

@@ -14,8 +14,7 @@
         governor = "performance";
         turbo = "auto";
         energy_perf_bias = "performance";
-        # Samsung firmware stays on "balanced" otherwise, which caps the
-        # package power at 34 W even with the performance governor
+        # firmware "balanced" caps the package at 34 W
         platform_profile = "performance";
       };
     };

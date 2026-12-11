@@ -2,8 +2,7 @@
   systemd.user.services.polkit-gnome-authentication-agent-1 = {
     Unit = {
       Description = "polkit-gnome-authentication-agent-1";
-      # PartOf, not Wants: a restart after niri exits must not bring the
-      # session target back up before the next niri has started
+      # Wants would pull the session target back up before the next niri starts
       PartOf = ["graphical-session.target"];
       After = ["graphical-session.target"];
     };

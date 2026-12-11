@@ -123,7 +123,6 @@ in {
   ];
 
   xdg = {
-    # MPV player configuration from external git repository
     configFile."mpv" = {
       source = mpvConfig;
     };
@@ -131,7 +130,6 @@ in {
     dataFile."fonts/truetype/mpv/fluent-system-icons.ttf".source = fluentFont;
     dataFile."fonts/truetype/mpv/NetflixSans-Medium.otf".source = netflixFont;
 
-    # Register mpv-handler for custom protocols
     mimeApps = {
       enable = true;
       defaultApplications = {

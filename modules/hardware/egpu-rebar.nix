@@ -1,11 +1,6 @@
-# Give the eGPU a larger VRAM BAR. The firmware leaves it at 256 MB and has no
-# ReBAR toggle. amdgpu only ever asks for a BAR as large as all of VRAM (16 GB)
-# and falls back to 256 MB when that doesn't fit where the card sits.
-#
-# A BAR can only be resized while no driver holds the device, and the eGPU
-# attaches after login, when niri may already drive monitors from it. So
-# pci-stub claims the card first, the service resizes it while nothing uses it,
-# then hands it to amdgpu.
+# Resize the eGPU's VRAM BAR (firmware leaves it at 256 MB, no ReBAR toggle).
+# Only possible while no driver holds the card, so pci-stub grabs it first and
+# the service hands it to amdgpu afterwards.
 {
   config,
   pkgs,
@@ -29,8 +24,7 @@
     removed=()
     restore_ports() {
       [ "''${#removed[@]}" -gt 0 ] || return
-      # A global rescan only adds what is missing and assigns what is
-      # unassigned, so it leaves the card's new BAR where it is
+      # rescan doesn't move the new BAR
       echo 1 > /sys/bus/pci/rescan
       echo "restored ''${removed[*]}"
     }
@@ -42,7 +36,7 @@
       echo "handed $bdf to amdgpu with a $(bar_mb) MB BAR"
     }
 
-    # Started on "add" too, so wait for the probe that may still be running.
+    # probe may still be running on "add"
     for _ in $(seq 50); do [ -L "$dev/driver" ] && break; sleep 0.1; done
     drv=""
     [ -L "$dev/driver" ] && drv=$(basename "$(readlink "$dev/driver")")
@@ -52,28 +46,23 @@
       *) echo "$bdf is already driven by $drv, leaving it"; exit 0 ;;
     esac
 
-    # From here on the card must end up with amdgpu, whatever fails.
+    # always end up on amdgpu
     trap 'restore_ports; bind_amdgpu' EXIT
 
-    # A BAR must be aligned to its own size. The enclosure's empty Thunderbolt
-    # downstream port gets about half of the Thunderbolt address window,
-    # reserved for daisy-chained devices, and that half holds the only slot
-    # where a 16 GB BAR can be aligned. So empty bridges beside the card's
-    # branch, below the root port, are removed for the resize and rescanned
-    # afterwards into whatever space is left.
+    # the only 16 GB aligned slot is in the window reserved for the empty
+    # TB downstream port, so drop empty bridges for the resize
     chain=()
     for comp in $(readlink -f "$dev" | tr '/' ' '); do
       case "$comp" in ????:??:??.?) chain+=("$comp") ;; esac
     done
-    # chain[0] is the root port, whose siblings are the laptop's own ports,
-    # and the last entry is the card itself.
+    # chain[0] = root port, last = the card
     for (( i = 2; i < ''${#chain[@]} - 1; i++ )); do
       for sib in "/sys/bus/pci/devices/''${chain[i-1]}"/????:??:??.?; do
         [ -e "$sib" ] || continue
         name=$(basename "$sib")
         [ "$name" = "''${chain[i]}" ] && continue
         case "$(cat "$sib/class")" in 0x0604*) ;; *) continue ;; esac
-        # Not compgen: the non-interactive bash systemd runs does not have it
+        # no compgen in non-interactive bash
         kids=("$sib"/????:??:??.?)
         [ -e "''${kids[0]}" ] && continue
         if echo 1 > "$sib/remove"; then removed+=("$name"); fi
@@ -83,7 +72,7 @@
 
     echo "BAR0 is $(bar_mb) MB"
     cap=$(( 0x$(cat "$dev/resource0_resize") ))
-    # Bit n of the capability mask means 2^n MB is supported.
+    # bit n = 2^n MB
     for bit in 14 13 12 11 10 9; do
       (( (cap >> bit) & 1 )) || continue
       if echo "$bit" > "$dev/resource0_resize" 2>/dev/null; then
@@ -96,15 +85,13 @@
 in {
   boot = {
     initrd.kernelModules = ["pci_stub"];
-    # pci-stub must register before amdgpu so it is first in line to claim the
-    # card whenever it appears. The initrd module list is sorted, which would
-    # put amdgpu first, so order them with a softdep instead.
+    # pci-stub must claim the card before amdgpu (initrd list is sorted)
     extraModprobeConfig = ''
       softdep amdgpu pre: pci_stub
     '';
     kernelParams = [
       "pci_stub.ids=${vendor}:${device}"
-      # Keep the BAR the service set, instead of releasing it to retry 16 GB.
+      # keep the BAR egpu-rebar set
       "amdgpu.rebar=0"
     ];
   };

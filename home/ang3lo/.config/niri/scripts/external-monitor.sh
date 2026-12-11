@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# external-monitor.sh - Rebuild the multi-monitor layout in Niri when the outputs change
+# Rebuild the multi-monitor layout in Niri when the outputs change
 # Main monitor: the browser on one workspace, each group of code editors on its own.
 # Portable monitor, with all three connected: Discord and Spotify, one workspace each.
 # Fewer than three screens: Discord and ZapFast side by side on the social workspace.

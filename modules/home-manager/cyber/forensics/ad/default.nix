@@ -1,9 +1,7 @@
 {
   imports = [
-    # BloodHound: the legacy Electron GUI is a hard `throw` in nixpkgs (dead upstream).
-    # Its successor, BloodHound CE, needs a Postgres + Neo4j backend, so it lives as a
-    # NixOS service in modules/system/services/bloodhound-ce.nix and is launched on
-    # demand with the `bloodhound` command rather than being a home-manager package.
+    # BloodHound's legacy GUI throws in nixpkgs, and CE needs Postgres + Neo4j, so it is
+    # a NixOS service (modules/system/services/bloodhound-ce.nix) started with `bloodhound`.
     ./bloodhound-quickwin.nix
     ./certipy.nix
     ./coercer.nix

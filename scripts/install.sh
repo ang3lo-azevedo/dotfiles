@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Interactive NixOS fresh-install script for this flake.
+# Interactive fresh NixOS install from this flake
 # Usage:
 #   sudo ./scripts/install.sh [--dry-run] [--host <name>]
 #   curl -fsSL https://raw.githubusercontent.com/ang3lo-azevedo/dotfiles/main/scripts/install.sh | sudo bash
@@ -114,7 +114,7 @@ if [[ $EUID -ne 0 ]] && ! $DRY_RUN; then
 	die "Please run as root (e.g. curl -fsSL ... | sudo bash)"
 fi
 
-# Locate local checkout if run from inside the repo, otherwise clone to /tmp
+# Use the checkout this runs from, otherwise clone to /tmp
 SCRIPT_PATH="${BASH_SOURCE[0]:-}"
 REPO_DIR=""
 TMP_CLONE=""
@@ -141,7 +141,7 @@ fi
 
 info "Using flake repository at: $REPO_DIR"
 
-# Discover NixOS hosts (directories in hosts/ containing configuration.nix)
+# A host is any directory in hosts/ with a configuration.nix
 mapfile -t HOSTS < <(
 	for d in "$REPO_DIR"/hosts/*/; do
 		[[ -f "${d}configuration.nix" ]] && basename "$d"
@@ -173,7 +173,6 @@ fi
 	die "Host '$SELECTED_HOST' does not have hosts/$SELECTED_HOST/configuration.nix"
 ok "Selected host: $SELECTED_HOST"
 
-# Disk partitioning / Disko step
 DISKO_FILE="$REPO_DIR/hosts/$SELECTED_HOST/disko.nix"
 PARTITION_MODE="skip"
 DISKO_OVERRIDE_DEVICE=""
@@ -248,7 +247,7 @@ else
 	info "No disko.nix for '$SELECTED_HOST'; assuming /mnt is already partitioned and mounted."
 fi
 
-# Optional host SSH key & Secure Boot key injection (for agenix + lanzaboote)
+# Host SSH key for agenix, Secure Boot keys for lanzaboote
 SSH_KEY_SRC=""
 SBCTL_SRC=""
 if [[ $SELECTED_HOST == "pc-angelo" ]]; then
@@ -271,14 +270,13 @@ if [[ $SELECTED_HOST == "pc-angelo" ]]; then
 	done
 fi
 
-# Target repo path inside installed system (required by mkOutOfStoreSymlink & rebuild)
+# mkOutOfStoreSymlink and later rebuilds expect the repo here
 INSTALL_REPO="/mnt/home/ang3lo/nix-config"
 COPY_REPO=true
 if ! confirm "Install/clone nix-config into /mnt/home/ang3lo/nix-config?" "y"; then
 	COPY_REPO=false
 fi
 
-# Summary before destructive actions
 printf '\n%s=== Installation Plan ===%s\n' "$BOLD" "$RESET"
 printf '  Host:          %s\n' "$SELECTED_HOST"
 printf '  Disk mode:     %s\n' "$PARTITION_MODE"
@@ -301,7 +299,6 @@ else
 	confirm "Proceed with installing onto /mnt?" "n" || die "Aborted by user."
 fi
 
-# Apply custom disko settings if chosen
 if [[ $PARTITION_MODE == "disko-custom" ]]; then
 	TARGET_DISKO="$REPO_DIR/hosts/$SELECTED_HOST/disko.nix"
 	if [[ -f "$REPO_DIR/hosts/$SELECTED_HOST/hardware/galaxybook5/disko.nix" ]]; then
@@ -328,7 +325,6 @@ EOF
 	fi
 fi
 
-# Step 1: Partition, format, and mount with Disko
 if [[ $PARTITION_MODE != "skip" ]]; then
 	info "Running Disko (you will be prompted for the LUKS passphrase)..."
 	run_cmd nix "${NIX_FLAGS[@]}" run github:nix-community/disko -- \
@@ -339,7 +335,6 @@ if ! $DRY_RUN && ! mountpoint -q /mnt; then
 	die "/mnt is not mounted. Mount your target filesystems to /mnt first."
 fi
 
-# Step 2: Inject SSH host key & Secure Boot keys
 if [[ -n $SSH_KEY_SRC ]]; then
 	info "Installing SSH host key into /mnt/persist/etc/ssh and /mnt/etc/ssh..."
 	for ssh_dir in /mnt/persist/etc/ssh /mnt/etc/ssh; do
@@ -359,7 +354,7 @@ if [[ -n $SBCTL_SRC ]]; then
 	done
 fi
 
-# Step 3: Stage nix-config on target system so flake & out-of-store symlinks work
+# The out-of-store symlinks point into this copy
 FLAKE_SOURCE="$REPO_DIR"
 if $COPY_REPO; then
 	info "Copying repository to $INSTALL_REPO..."
@@ -379,7 +374,7 @@ if ! $DRY_RUN; then
 	run_git -C "$FLAKE_SOURCE" add -N . 2>/dev/null || true
 fi
 
-# Step 4: Build directly into /mnt/nix/store (avoids filling Live ISO RAM), then run nixos-install
+# Build straight into /mnt/nix/store: the live ISO's RAM fills up otherwise
 BUILD_ARGS=(
 	build
 	--store /mnt

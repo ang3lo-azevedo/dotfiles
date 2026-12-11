@@ -6,7 +6,7 @@
 }: let
   settings = {
     options = {
-      # ---- active redirects ----
+      # active
       reddit = {
         enabled = true;
         frontend = "redlib";
@@ -21,7 +21,7 @@
         "https://redlib.pi.at.eu.org"
       ];
 
-      # ---- inactive (defaults kept for clean first-run state) ----
+      # inactive, left at the extension defaults
       youtube = {
         enabled = false;
         redirectType = "main_frame";
@@ -349,7 +349,7 @@
         redirectOnlyInIncognito = false;
       };
 
-      # ---- instance lists (defaults) ----
+      # default instance lists
       invidious = [];
       materialious = ["https://app.materialio.us"];
       piped = ["https://pipedapi-libre.kavin.rocks"];
@@ -443,7 +443,7 @@
       gocook = ["https://cook.adminforge.de"];
       ultimateTab = ["https://ultimate-tab.com"];
 
-      # ---- global settings ----
+      # global
       exceptions = {
         url = [];
         regex = [];
@@ -462,8 +462,7 @@ in {
     chromeId = "gohknamcnjomneleofgngojmgknhiodp";
   };
 
-  # Seeds storage.js on first install; does not overwrite if already present
-  # so runtime changes in the extension UI survive home-manager switch.
+  # seed only: changes made in the extension UI survive a switch
   home.activation.libredirectStorage = lib.hm.dag.entryAfter ["writeBoundary"] ''
     _storage_dir="$HOME/.config/zen/${profileName}/browser-extension-data/7esoorv3@alefvanoon.anonaddy.me"
     _storage_file="$_storage_dir/storage.js"

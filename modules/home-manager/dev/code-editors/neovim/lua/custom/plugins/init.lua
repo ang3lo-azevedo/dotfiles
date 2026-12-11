@@ -1,10 +1,7 @@
--- Custom plugins, loaded on top of kickstart. Plugins themselves are pinned by
--- nix (see startupPlugins in default.nix); these specs only configure them.
+-- plugins are pinned by nix (startupPlugins in default.nix), these specs only configure them
 
 return {
-  -- GitHub Copilot integration, mirroring the Zed edit-predictions/Copilot
-  -- setup. The copilot-language-server binary comes from nix; run `:Copilot auth`
-  -- once to sign in. In-menu completions are fed into nvim-cmp via copilot-cmp.
+  -- `:Copilot auth` once to sign in; completions reach nvim-cmp via copilot-cmp
   {
     'zbirenbaum/copilot.lua',
     cmd = 'Copilot',
@@ -46,8 +43,6 @@ return {
     },
   },
 
-  -- lazygit integration, mirroring the Zed git panel. <leader>gg opens it.
-  -- The lazygit binary comes from nix (see lspsAndRuntimeDeps).
   {
     'kdheepak/lazygit.nvim',
     cmd = { 'LazyGit', 'LazyGitConfig', 'LazyGitCurrentFile', 'LazyGitFilter', 'LazyGitFilterCurrentFile' },
@@ -57,9 +52,6 @@ return {
     },
   },
 
-  -- Google Antigravity AI Assistant via NakLast/antigravity-cli.nvim.
-  -- Uses `agy` (pinned in lspsAndRuntimeDeps). Docks as a persistent vertical
-  -- split sidebar (style = 'vsplit') beside your code.
   {
     'NakLast/antigravity-cli.nvim',
     cmd = 'Antigravity',
@@ -83,8 +75,6 @@ return {
     },
   },
 
-  -- CodeCompanion: Cursor-like AI sidebar chat, inline edits, and diff reviews.
-  -- Uses your existing Copilot subscription as default LLM backend.
   {
     'olimorris/codecompanion.nvim',
     cmd = { 'CodeCompanion', 'CodeCompanionChat', 'CodeCompanionActions', 'CodeCompanionCmd' },
@@ -124,15 +114,13 @@ return {
     },
   },
 
-  -- Surround actions: add, delete, change surroundings (quotes, parens, tags)
-  -- e.g. cs"' (change " to '), ysiw" (surround word with "), ds( (delete parens)
+  -- cs"' changes " to ', ysiw" surrounds a word, ds( deletes parens
   {
     'kylechui/nvim-surround',
     event = 'VeryLazy',
     opts = {},
   },
 
-  -- Trouble: Pretty list for diagnostics, references, quickfix, and symbols
   {
     'folke/trouble.nvim',
     cmd = 'Trouble',
@@ -147,7 +135,6 @@ return {
     opts = {},
   },
 
-  -- Flash: 2-character search & instant jump navigation
   {
     'folke/flash.nvim',
     event = 'VeryLazy',
@@ -172,14 +159,12 @@ return {
     },
   },
 
-  -- Auto-close & auto-rename HTML, XML, JSX, TSX tags with Tree-sitter
   {
     'windwp/nvim-ts-autotag',
     event = { 'BufReadPre', 'BufNewFile' },
     opts = {},
   },
 
-  -- Typst live preview in browser with bidirectional cursor sync
   {
     'chomosuke/typst-preview.nvim',
     ft = 'typst',

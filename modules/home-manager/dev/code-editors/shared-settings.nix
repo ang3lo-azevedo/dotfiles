@@ -1,4 +1,4 @@
-# Settings shared across VSCode-derived editors (Antigravity, Cursor, VSCodium)
+# shared by the VS Code family of editors
 {
   sharedSettings = {
     "files.autoSave" = "afterDelay";
@@ -15,6 +15,8 @@
 
     "vim.startInInsertMode" = false;
     "editor.lineNumbers" = "relative";
+    "editor.fontFamily" = "'Lilex Nerd Font Mono', 'JetBrainsMono Nerd Font Mono', monospace";
+    "terminal.integrated.fontFamily" = "'IBM Plex Mono', 'Lilex Nerd Font Mono', 'JetBrainsMono Nerd Font Mono', monospace";
     "window.controlsStyle" = "hidden";
     "window.zoomLevel" = 1;
 

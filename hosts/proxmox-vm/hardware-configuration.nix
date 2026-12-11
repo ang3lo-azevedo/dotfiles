@@ -1,5 +1,4 @@
-# This is a stub hardware-configuration.nix.
-# When you install NixOS on the Proxmox VM, overwrite this file with the output of `nixos-generate-config --show-hardware-config`
+# Stub: replace with `nixos-generate-config --show-hardware-config` from the VM
 {
   lib,
   modulesPath,
@@ -16,8 +15,6 @@
     extraModulePackages = [];
   };
 
-  # Note: You MUST update the fileSystems section with your actual disk UUIDs
-  # after running nixos-generate-config.
   fileSystems."/" = {
     device = "/dev/disk/by-uuid/REPLACE-WITH-UUID";
     fsType = "ext4";

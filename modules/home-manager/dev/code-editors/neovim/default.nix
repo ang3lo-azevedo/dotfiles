@@ -5,8 +5,7 @@
 }: let
   utils = inputs.nixCats.utils;
 
-  # Drive neovim's colours from stylix base16, but keep neovim's editor background
-  # at #0a0a0a (deep dark, avoiding OLED #000000) with #111111 for statusline/sidebars.
+  # stylix base16, except the backgrounds: neovim stays off pure OLED black
   stylixBase16 = let
     c = config.lib.stylix.colors.withHashtag;
   in {
@@ -35,15 +34,11 @@ in {
     inputs.nixCats.homeModule
   ];
 
-  # Full-featured neovim (kickstart.nvim) built with nixCats: the Lua config in this
-  # directory is plain upstream kickstart, while nix pins every plugin and LSP so the
-  # editor is reproducible and rolls back with the system. lazy.nvim still does the
-  # loading, but from the nix store rather than fetching at run time.
+  # kickstart.nvim via nixCats: nix pins the plugins, lazy.nvim loads them from the store
   config.nixCats = {
     enable = true;
 
-    # Exposes any inputs named plugins-<name> as pkgs.neovimPlugins. None are wired
-    # yet, but the overlay is harmless and ready for custom plugins later.
+    # exposes inputs named plugins-<name> as pkgs.neovimPlugins
     addOverlays = [
       (utils.standardPluginOverlay inputs)
     ];
@@ -52,7 +47,6 @@ in {
     luaPath = ./.;
 
     categoryDefinitions.replace = {pkgs, ...}: {
-      # Available on PATH inside neovim at run time, including the LSP servers.
       lspsAndRuntimeDeps = with pkgs; {
         general = [
           universal-ctags
@@ -64,25 +58,19 @@ in {
           tree-sitter
           nixd
           stylua
-          # clangd for C/C++ LSP and completion (enabled in init.lua servers).
           clang-tools
-          # LSP servers for the languages used in the Zed config.
           gopls
-          go # gofmt, and the go toolchain gopls needs
+          go # gopls needs the go toolchain
           pyright
-          ruff # python lint + ruff_format formatter
+          ruff
           bash-language-server
-          tinymist # typst LSP & preview engine
-          websocat # websocket bridge for typst-preview.nvim
-          alejandra # nix formatter (format-on-save via conform)
-          # Clipboard integration on Wayland (wl-copy, wl-paste).
+          tinymist
+          websocat # typst-preview.nvim
+          alejandra
           wl-clipboard
-          # Copilot inline suggestions and lazygit integration.
           copilot-language-server
           lazygit
-          # Google Antigravity CLI for AI chat and assistance.
           google-antigravity-cli
-          # Claude Code CLI, Node.js, and ACP bridges for CodeCompanion/Zed
           claude-code
           nodejs
           (writeShellScriptBin "claude-agent-acp" ''
@@ -116,7 +104,6 @@ in {
         ];
       };
 
-      # Loaded at startup. lazy.nvim takes over the actual loading from here.
       startupPlugins = with pkgs.vimPlugins; {
         general = [
           vim-sleuth
@@ -142,8 +129,7 @@ in {
           todo-comments-nvim
           mini-nvim
           nvim-treesitter.withAllGrammars
-          # Custom additions (configured in lua/custom/plugins): Copilot inline
-          # suggestions, lazygit, and Antigravity AI.
+          # configured in lua/custom/plugins
           copilot-lua
           copilot-cmp
           friendly-snippets
@@ -202,8 +188,6 @@ in {
           suffix-path = true;
           suffix-LD = true;
           wrapRc = true;
-          # Shadows the system vim with neovim on the user PATH. Drop this alias to
-          # keep plain vim as a separate editor.
           aliases = ["vim"];
           hosts.python3.enable = true;
           hosts.node.enable = true;
@@ -220,10 +204,9 @@ in {
           kickstart-indent_line = true;
           kickstart-gitsigns = true;
 
-          # The JetBrainsMono Nerd Font is already installed, so enable glyph icons.
           have_nerd_font = true;
 
-          # The stylix base16 palette, read in lua via nixCats('base16').
+          # read in lua via nixCats('base16')
           base16 = stylixBase16;
         };
       };

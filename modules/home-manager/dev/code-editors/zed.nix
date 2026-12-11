@@ -39,7 +39,6 @@
     max_tokens = 65536;
   };
 
-  # Load GEMINI_WEB2API_API_KEY from secret at launch
   keyLoader = ''
     if [ -z "''${GEMINI_WEB2API_API_KEY:-}" ]; then
       for p in /run/agenix /run/secrets; do
@@ -61,7 +60,6 @@
     '';
   };
 in {
-  # Inject API URL secret into settings.json at activation
   home.activation.zedOpenAiUrl = lib.hm.dag.entryAfter ["writeBoundary"] ''
     zedSettings="${config.home.homeDirectory}/.config/zed/settings.json"
     for p in /run/agenix /run/secrets; do
@@ -175,6 +173,23 @@ in {
       # mkForce: the stylix zed target sets its own base16 theme
       theme = lib.mkForce "Perfect Dark";
       icon_theme = "Material Icon Theme";
+      buffer_font_fallbacks = [
+        "Apple Color Emoji"
+        "JetBrainsMono Nerd Font Mono"
+      ];
+      ui_font_fallbacks = [
+        "Apple Color Emoji"
+        "DejaVu Sans"
+        "JetBrainsMono Nerd Font"
+      ];
+      terminal = {
+        font_family = "IBM Plex Mono";
+        font_fallbacks = [
+          "Apple Color Emoji"
+          "Lilex Nerd Font Mono"
+          "JetBrainsMono Nerd Font Mono"
+        ];
+      };
 
       # Every panel of the right dock opens at the width of the agent panel
       project_panel = {
@@ -196,9 +211,8 @@ in {
       # window.controlsStyle = "hidden": niri draws no decorations of its own
       window_decorations = "server";
 
-      # AI stays out of the way but reachable: predictions only on alt-\,
-      # agents from the agent panel. disable_ai would remove both.
-      # Zeta, Zed's own model: needs a signed-in Zed account on a plan that includes it
+      # subtle: predictions only on alt-\
+      # zed provider (Zeta) needs a signed-in account on a plan that includes it
       edit_predictions = {
         provider = "zed";
         mode = "subtle";
@@ -208,19 +222,17 @@ in {
           type = "registry";
           default_config_options.mode = "auto";
         };
-        # Run Nix-provided Google Antigravity in ACP mode instead of the outdated registry build
+        # the registry build is outdated
         antigravity-acp = {
           command = "${pkgs.google-antigravity-cli}/bin/agy";
           args = ["acp"];
         };
         github-copilot-cli.type = "registry";
-        # Run Nix-provided opencode in ACP mode
         opencode = {
           command = lib.getExe pkgs.opencode;
           args = ["acp"];
         };
       };
-      # Custom gemini-web2api endpoint provider
       language_models.openai_compatible.gemini-web2api.available_models = [
         (mkModel "gemini-4-neon" "Gemini 4 Neon")
         (mkModel "gemini-4-neon-thinking" "Gemini 4 Neon (Thinking)")
@@ -248,8 +260,6 @@ in {
       agent = {
         enable_feedback = false;
 
-        # Default to Gemini 4 Hydrogen via the gemini-web2api server; the lighter
-        # 3.8 Flash handles commit messages.
         default_model = {
           provider = "gemini-web2api";
           model = "gemini-4-hydrogen";

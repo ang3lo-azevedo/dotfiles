@@ -13,7 +13,6 @@
         ${pkgs.writeShellScript "start-lisgd" ''
           TOUCH_EVENT=$(grep -E 'Name=\".*(Touchscreen|GXTP7936).*\"' -A 4 /proc/bus/input/devices | grep -o 'event[0-9]*' | head -1)
           if [ -n "$TOUCH_EVENT" ]; then
-            # Touch gestures for niri navigation and waybar toggle
             exec ${pkgs.lisgd}/bin/lisgd -d /dev/input/$TOUCH_EVENT \
               -t 50 \
               -g "3,RL,*,*,${pkgs.niri}/bin/niri msg action focus-column-right" \

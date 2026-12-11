@@ -24,7 +24,6 @@
     while true; do
       current=$(${pkgs.niri}/bin/niri msg --json outputs | ${pkgs.jq}/bin/jq -r 'keys[]' 2>/dev/null) || { sleep 3; continue; }
 
-      # Stop services for outputs no longer connected
       systemctl --user list-units --state=active --plain --no-legend 'waybar-output@*.service' 2>/dev/null \
         | ${pkgs.gawk}/bin/awk '{print $1}' | while IFS= read -r unit; do
             output="''${unit#waybar-output@}"
@@ -35,7 +34,6 @@
             }
           done
 
-      # Start services for connected outputs that don't have waybar running
       echo "''${current}" | while IFS= read -r output; do
         [ -z "''${output}" ] && continue
         systemctl --user is-active --quiet "waybar-output@''${output}.service" || {
@@ -50,8 +48,7 @@
 in {
   programs.waybar = {
     enable = true;
-    # Disable the built-in systemd integration: we manage waybar instances
-    # manually via per-output template services instead of a single global one.
+    # one instance per output through the template services below
     systemd.enable = false;
   };
 
@@ -118,8 +115,6 @@ in {
         };
       };
 
-      # Long-running service that reacts to Niri output connect/disconnect events
-      # and starts or stops the corresponding waybar-output@ instances.
       waybar-hotplug = {
         Unit = {
           Description = "Start/stop Waybar when outputs are connected or disconnected";
@@ -142,8 +137,7 @@ in {
       };
     };
 
-    # Watches the live config files in the repo and triggers a reload on save,
-    # so changes to config.jsonc or style.css take effect immediately.
+    # reloads on save of config.jsonc or style.css in the repo
     paths.waybar-config = {
       Unit.Description = "Watch Waybar configuration for changes";
       Path.PathModified = [

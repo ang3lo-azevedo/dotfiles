@@ -1,5 +1,5 @@
 {
-  # Shared NixOS modules applied to all hosts.
+  # shared by all hosts
   imports = [
     ./networking
     ./binary-cache.nix

@@ -7,7 +7,6 @@
     };
   };
 
-  # Ensure podman compose has a provider available system-wide.
   environment.systemPackages = with pkgs; [
     podman-compose
   ];

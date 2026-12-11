@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# Outputs JSON for the niri-layout Waybar module, for the given output only:
-# how many columns its active workspace has (horizontal), and how many of its
-# workspaces hold windows (vertical: each workspace is one row of columns).
-# Empty output hides the module when the output has no tiled windows.
+# Waybar module for one output: columns on its active workspace (horizontal) and
+# workspaces holding windows (vertical). Hidden when it has no tiled windows
 # Usage: niri-layout.sh <OUTPUT_NAME>
 PATH="/run/current-system/sw/bin:$HOME/.nix-profile/bin:$PATH"
 

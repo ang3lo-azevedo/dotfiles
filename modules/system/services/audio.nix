@@ -11,6 +11,5 @@
     };
   };
 
-  # JACK wrapper for PipeWire
   environment.systemPackages = [pkgs.pipewire.jack];
 }

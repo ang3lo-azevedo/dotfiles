@@ -17,8 +17,8 @@ in {
   # Build from the merged submodule rather than the pinned upstream v0.3.26 tag
   hardware.samsungGalaxyBook.speakerFix.source = lib.mkDefault "local";
 
-  # Prevent the service from deleting I2C devices when it stops (e.g. when Thunderbolt is unplugged and sound.target is affected)
-  # Deleting the I2C devices while the audio driver is active causes a kernel panic/freeze.
+  # deleting the I2C devices while the audio driver is active freezes the kernel,
+  # and the service stops on Thunderbolt unplug
   systemd.services.max98390-hda-i2c-setup.serviceConfig.ExecStop =
     lib.mkForce "${pkgs.coreutils}/bin/true";
 }

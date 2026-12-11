@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Outputs JSON for the screenshare-privacy Waybar module.
-# Shows the camera and/or screenshare icon when any app is capturing video.
-# Empty output hides the module entirely.
+# Waybar module: camera and/or screenshare icon while any app captures video, nothing otherwise
 PATH="/run/current-system/sw/bin:$HOME/.nix-profile/bin:$PATH"
 
 dump=$(pw-dump 2>/dev/null)

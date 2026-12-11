@@ -51,7 +51,6 @@
       NOTIFIED_FILE="/tmp/khal_notified_events"
       touch "$NOTIFIED_FILE"
 
-      # Use full path to khal if possible, or assume it's in PATH from home-manager
       export PATH="$PATH:${pkgs.khal}/bin:${pkgs.coreutils}/bin:${pkgs.gnugrep}/bin:${pkgs.libnotify}/bin"
 
       events=$(khal list now 15m --notstarted --format "{start-time}|{title}" 2>/dev/null)
