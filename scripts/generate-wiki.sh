@@ -261,7 +261,7 @@ done
 
 # Standalone system modules
 h3 "Core"
-for f in configuration.nix secure-boot.nix impermanence.nix reduce-disk-usage.nix binary-cache.nix auto-upgrade.nix pc.nix disko.nix ssl-certs.nix; do
+for f in configuration.nix secure-boot.nix impermanence.nix reduce-disk-usage.nix binary-cache.nix auto-upgrade.nix pc.nix disko.nix ssl-certs.nix zram.nix scx.nix; do
 	fp="$REPO_ROOT/modules/system/$f"
 	[ -f "$fp" ] && {
 		enables=$(extract_enables "$fp")

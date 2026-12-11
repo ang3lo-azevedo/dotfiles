@@ -12,6 +12,8 @@
     ./services
     ./utilities
     ./secure-boot.nix
+    ./scx.nix
+    ./zram.nix
     #./impermanence.nix
     ./virtualization
     ./window-manager

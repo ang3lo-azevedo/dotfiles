@@ -58,11 +58,11 @@
         "pre-commit-hooks": "pre-commit-hooks"
       },
       "locked": {
-        "lastModified": 1797024173,
-        "narHash": "sha256-uU1eetfmOLqE6XdLHWimVOu8ZwbPsZTW3oTrPS7RSP0=",
+        "lastModified": 1797025502,
+        "narHash": "sha256-0+gCbvIZmjBLrGeTByafMFdW8yowj4Il5WfFO3mTWww=",
         "owner": "ang3lo-azevedo",
         "repo": "nur-packages",
-        "rev": "532006845d5dbcc904bb64765f7a898780844db3",
+        "rev": "b5ba90809694c8cc8d4aa6fe390faecb1c40f5e4",
         "type": "github"
       },
       "original": {
@@ -1418,11 +1418,11 @@
         "treefmt-nix": "treefmt-nix_3"
       },
       "locked": {
-        "lastModified": 1797022200,
-        "narHash": "sha256-FhbAn/t0IS8Sh+rcsPIyFN7pM6/U1sdfTXZ8GSphoBE=",
+        "lastModified": 1797028688,
+        "narHash": "sha256-uIATy7jcTje7oDByBkTfr0QiNfV3NiSYKiRD/HPsRSg=",
         "owner": "4evy",
         "repo": "nixcord",
-        "rev": "baa2047ce096567c8f176226753680c221508481",
+        "rev": "7fbf7e4e6b7b1abe3c60b5dbd0fa6611533bd240",
         "type": "github"
       },
       "original": {

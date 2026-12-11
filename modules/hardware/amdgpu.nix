@@ -21,12 +21,8 @@ lib.mkMerge [
     # 16GB BAR, so the assignment fails on some boots without this
     boot.kernelParams = [
       "pci=realloc=on"
-
-      # FIXME: remove once the eGPU unplug freeze is traced. CachyOS ships pstore
-      # off and lockups don't panic, so otherwise nothing is left in /sys/fs/pstore
-      "efi_pstore.pstore_disable=0"
-      "nmi_watchdog=panic"
-      "softlockup_panic=1"
+      # frees a perf counter per core
+      "nmi_watchdog=0"
     ];
 
     /*
