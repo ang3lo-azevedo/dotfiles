@@ -24,7 +24,8 @@
 
   services.openssh.enable = true;
 
-  services.fstrim.enable = true;
+  # btrfs already trims continuously with discard=async; the weekly pass took 17 min
+  services.fstrim.enable = false;
 
   # Allow unfree packages
   # gtk2 is marked broken but lutris still needs it

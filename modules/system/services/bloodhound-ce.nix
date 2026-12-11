@@ -97,7 +97,10 @@ in {
     '';
   };
 
-  # started on demand by the launcher
+  # started on demand by the launcher; postgresql.target is wanted by
+  # multi-user.target and would otherwise start the database at boot
+  systemd.targets.postgresql.wantedBy = lib.mkForce [];
+
   systemd.services = {
     postgresql.wantedBy = lib.mkForce [];
     neo4j.wantedBy = lib.mkForce [];
