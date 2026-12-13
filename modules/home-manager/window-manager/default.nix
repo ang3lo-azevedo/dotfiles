@@ -9,6 +9,7 @@
     ./bzmenu.nix
     ./swaylock.nix
     ./wl-clipboard.nix
+    ./wl-mirror.nix
     ./cliphist.nix
     ./bemoji.nix
     ./lisgd.nix
