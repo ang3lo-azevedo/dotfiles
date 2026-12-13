@@ -3,7 +3,8 @@
   inputs ? {},
   ...
 }: let
-  # Unshadow packages that have since landed in nixpkgs
+  # Unshadow packages that have since landed in nixpkgs.
+  # zapfast kept off the list: nixpkgs 0.21.3 still can't send group images.
   ang3loReserved = [
     "lib"
     "nixosModules"
@@ -12,7 +13,6 @@
     "hayabusa" # nixpkgs calls it hayabusa-sec
     "nordvpn"
     "openlogi"
-    "zapfast"
   ];
   ang3loNurSrc =
     if builtins.pathExists ./ang3lo-nur/default.nix
