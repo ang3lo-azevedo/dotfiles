@@ -26,7 +26,7 @@
   "widget.use-xdg-desktop-portal.mime-handler" = 1;
   # otherwise Nix-installed extensions start disabled
   "extensions.autoDisableScopes" = 0;
-  # Nix updates extensions; a self-update re-fires onInstalled, which makes
+  # Nix updates extensions, and a self-update re-fires onInstalled, which makes
   # Wappalyzer reopen its upgrade page on every launch
   "extensions.update.enabled" = false;
   "extensions.update.autoUpdateDefault" = false;
@@ -53,7 +53,7 @@
   # Camera / microphone
   "media.navigator.enabled" = true;
   "media.peerconnection.enabled" = true;
-  # PipeWire only exposes the camera relay and USB webcams; direct V4L2 also
+  # PipeWire only exposes the camera relay and USB webcams. Direct V4L2 also
   # scans the raw IPU7 nodes and misses the FHD webcam.
   "media.webrtc.camera.allow-pipewire" = true;
   # 0 = ask, 1 = allow, 2 = block
@@ -79,7 +79,7 @@
   # fingerprinting vector
   "dom.battery.enabled" = false;
   "browser.send_pings" = false;
-  # leaks every visited site to the CA; CRLite covers revocation
+  # leaks every visited site to the CA, and CRLite covers revocation
   "security.OCSP.enabled" = 0;
 
   # Telemetry and experiments
@@ -173,7 +173,7 @@
   # strict ETP can break Disqus logins and SSO that relies on third-party cookies
   "browser.contentblocking.category" = "strict";
 
-  # pushes LAN WebRTC calls through relays; LAN IP leakage isn't worth that
+  # pushes LAN WebRTC calls through relays, and LAN IP leakage isn't worth that
   # "media.peerconnection.ice.default_address_only" = true;
 
   # exclusions keep dark mode, local time, timer precision and media devices working
@@ -197,7 +197,7 @@
   "privacy.userContext.ui.enabled" = true;
 
   # Misc
-  # web pages get DejaVu fallbacks, the browser UI keeps the GTK font (Lilex)
+  # web pages get DejaVu fallbacks, the browser UI keeps the GTK font (Inter)
   "font.name.sans-serif.x-western" = "DejaVu Sans";
   "font.name.serif.x-western" = "DejaVu Serif";
   "font.name.monospace.x-western" = "DejaVu Sans Mono";
@@ -205,6 +205,9 @@
   "font.name.serif.x-unicode" = "DejaVu Serif";
   "font.name.monospace.x-unicode" = "DejaVu Sans Mono";
   "font.name-list.emoji" = "Apple Color Emoji";
+  # system-ui resolves to the GTK font, so sites asking for it (LinkedIn, GitHub)
+  # would ignore their own font stacks
+  "layout.css.system-ui.enabled" = false;
   # against homograph phishing
   "network.IDN_show_punycode" = true;
   # also stops PDF form formulas from computing
