@@ -9,7 +9,7 @@ in {
     enable = true;
 
     # Apple Color Emoji must beat monochrome fallbacks (DejaVu Sans, Unifont) that
-    # also carry emoji glyphs; other emoji families, Noto included, alias to it.
+    # also carry emoji glyphs. Other emoji families, Noto included, alias to it.
     configFile.apple-emoji = {
       enable = true;
       priority = 51;
@@ -53,6 +53,7 @@ in {
           <alias binding="strong">
             <family>sans-serif</family>
             <prefer>
+              <family>Inter</family>
               <family>Lilex Nerd Font</family>
               <family>Apple Color Emoji</family>
             </prefer>
@@ -129,7 +130,7 @@ in {
         }
 
         .hotkey-overlay {
-          font-family: "Lilex Nerd Font", "Apple Color Emoji", sans-serif;
+          font-family: "Inter", "Lilex Nerd Font", "Apple Color Emoji", sans-serif;
           font-size: 14px;
           background-color: #000000;
           color: #ffffff;
@@ -155,9 +156,10 @@ in {
         name = "Noto Serif";
       };
 
+      # Inter has no Nerd Font icons, so sans-serif falls back to Lilex for them
       sansSerif = {
-        package = pkgs.nerd-fonts.lilex;
-        name = "Lilex Nerd Font";
+        package = pkgs.inter;
+        name = "Inter";
       };
 
       monospace = {
