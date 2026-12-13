@@ -23,7 +23,7 @@ in {
     fi
   '';
 
-  # search.json.mozlz4 reads zen-beta/lib/*/application.ini; building it remotely
+  # search.json.mozlz4 reads zen-beta/lib/*/application.ini, and building it remotely
   # would upload zen-beta-bin-unwrapped (~412 MiB) to nixbuild.net
   home.file."${config.xdg.configHome}/zen/${profileName}/search.json.mozlz4".source = lib.mkForce (
     config.programs.zen-browser.profiles.${profileName}.search.file.overrideAttrs (old: {

@@ -97,7 +97,7 @@ in {
     '';
   };
 
-  # started on demand by the launcher; postgresql.target is wanted by
+  # started on demand by the launcher. postgresql.target is wanted by
   # multi-user.target and would otherwise start the database at boot
   systemd.targets.postgresql.wantedBy = lib.mkForce [];
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the fixed laptop screen layout in Niri
-# Workspaces and widths come from the window rules in config.kdl; this only
+# Workspaces and widths come from the window rules in config.kdl. This only
 # launches the apps in the order their columns should appear.
 
 win_id() {
@@ -59,7 +59,7 @@ ide_id() {
 read -ra ide_cmd <<<"$EDITOR"
 
 # nirinit skips dev.zed.Zed because spawning zeditor per saved window creates
-# extra blank windows; launch it once without paths so Zed restores its session.
+# extra blank windows, so launch it once without paths so Zed restores its session.
 if [[ ${ide_cmd[0]##*/} == zeditor || ${ide_cmd[0]##*/} == zed ]] && [[ -z $(win_id dev.zed.Zed) ]]; then
 	niri msg action spawn -- "${ide_cmd[@]}"
 	wait_for dev.zed.Zed >/dev/null

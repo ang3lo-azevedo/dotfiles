@@ -24,7 +24,7 @@
 
   services.openssh.enable = true;
 
-  # btrfs already trims continuously with discard=async; the weekly pass took 17 min
+  # btrfs already trims continuously with discard=async, and the weekly pass took 17 min
   services.fstrim.enable = false;
 
   # Allow unfree packages

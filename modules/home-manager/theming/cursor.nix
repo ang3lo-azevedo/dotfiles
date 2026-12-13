@@ -11,7 +11,7 @@
   gtk = {
     enable = true;
     # Adwaita/hicolor miss icons for many apps (codium, android-studio,
-    # nm-connection-editor); Papirus covers almost everything.
+    # nm-connection-editor), while Papirus covers almost everything.
     iconTheme = {
       package = pkgs.vimix-icon-theme;
       name = "Vimix-dark";

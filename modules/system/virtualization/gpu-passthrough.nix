@@ -5,7 +5,7 @@
     # only VM-assigned devices go through IOMMU translation
     "iommu=pt"
 
-    # static binding would take the eGPU from the host for good; the qemu hook
+    # static binding would take the eGPU from the host for good, so the qemu hook
     # hands it to VFIO only while win11 runs
     #"vfio-pci.ids=1002:7590,1002:ab40"
   ];
