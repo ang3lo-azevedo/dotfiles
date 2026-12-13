@@ -60,6 +60,7 @@
     ./calendar.nix
     ./downloads.nix
     ./auteticacaogovpt.nix
+    ./session.nix
     ./openlogi.nix
     ./btop-override.nix
     ./ssh.nix
