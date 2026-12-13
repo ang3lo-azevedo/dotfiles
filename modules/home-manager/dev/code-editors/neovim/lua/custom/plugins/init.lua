@@ -1,7 +1,7 @@
 -- plugins are pinned by nix (startupPlugins in default.nix), these specs only configure them
 
 return {
-  -- `:Copilot auth` once to sign in; completions reach nvim-cmp via copilot-cmp
+  -- `:Copilot auth` once to sign in, then completions reach nvim-cmp via copilot-cmp
   {
     'zbirenbaum/copilot.lua',
     cmd = 'Copilot',

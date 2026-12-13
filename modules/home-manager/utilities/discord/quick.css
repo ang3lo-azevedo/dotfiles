@@ -233,7 +233,7 @@
 
 /*
  * The hashed guild-nav classes above go stale on updates, leaving the Home logo
- * and server acronyms white on white. data-list-item-id is stable; the blob is
+ * and server acronyms white on white. data-list-item-id is stable, and the blob is
  * only the accent while selected or hovered.
  */
 :is(

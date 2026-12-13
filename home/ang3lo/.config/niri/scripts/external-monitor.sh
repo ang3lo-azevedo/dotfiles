@@ -15,7 +15,7 @@ outputs() {
 	niri msg -j outputs | jq -r '[.[] | select(.logical != null) | .name] | sort | join(" ")'
 }
 
-# The main monitor is the physically biggest one; empty while that is the laptop panel
+# The main monitor is the physically biggest one, empty while that is the laptop panel
 main_output() {
 	niri msg -j outputs | jq -r \
 		'[.[] | select(.logical != null)] | max_by((.physical_size // [0, 0]) | .[0] * .[1]) | .name // empty

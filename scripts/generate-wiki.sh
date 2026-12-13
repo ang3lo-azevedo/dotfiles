@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Generates markdown documentation for the GitHub wiki from the module tree.
-# Output goes to stdout; CI redirects it to the wiki repo.
+# Output goes to stdout and CI redirects it to the wiki repo.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

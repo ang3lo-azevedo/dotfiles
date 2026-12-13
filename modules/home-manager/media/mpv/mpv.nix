@@ -96,7 +96,7 @@
 
   mpvConfig = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nix-config/home/ang3lo/.config/mpv";
 
-  # Fonts for the mpv UI. Living in the mpv config repo; exposing them
+  # Fonts for the mpv UI, living in the mpv config repo. Exposing them
   # through the user fonts dir lets fontconfig resolve them for libass.
   fluentFont = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nix-config/home/ang3lo/.config/mpv/fonts/fluent-system-icons.ttf";
   netflixFont = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nix-config/home/ang3lo/.config/mpv/fonts/NetflixSans-Medium.otf";
