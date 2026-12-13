@@ -18,4 +18,3 @@ output "eDP-1" {
     position x=3840 y=1394
     variable-refresh-rate
 }
-
