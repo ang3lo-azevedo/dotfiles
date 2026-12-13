@@ -140,7 +140,7 @@
             install -m 644 "$font" $out/fonts/
             found=1
           fi
-        done < <(find -L ${lib.concatStringsSep " " (lib.unique (map (font: "${font.package}") fonts))} -name '*.[ot]tf')
+        done < <(find -L ${lib.concatStringsSep " " (lib.unique (map (font: "${font.package}") fonts))} -name '*.[ot]t[fc]')
         [ -n "$found" ]
       done
     '';
