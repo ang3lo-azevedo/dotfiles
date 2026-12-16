@@ -21,4 +21,16 @@ in {
   # and the service stops on Thunderbolt unplug
   systemd.services.max98390-hda-i2c-setup.serviceConfig.ExecStop =
     lib.mkForce "${pkgs.coreutils}/bin/true";
+
+  # Per-amp tuning the driver auto-loads by this name. hardware.firmware wants
+  # eval-time store paths, which an agenix secret is not, so decrypt it into the
+  # kernel's built-in /lib/firmware search instead. Encrypted as the repo is public.
+  age.secrets."max98390-galaxybook.bin" = {
+    file = inputs.self + "/secrets/max98390-galaxybook.bin.age";
+    path = "/lib/firmware/max98390-galaxybook.bin";
+    owner = "root";
+    group = "root";
+    mode = "0444";
+    symlink = false;
+  };
 }

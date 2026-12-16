@@ -183,7 +183,7 @@ in {
     };
 
     packageDefinitions.replace = {
-      nvim = _: {
+      nvim = {pkgs, ...}: {
         settings = {
           suffix-path = true;
           suffix-LD = true;
@@ -191,6 +191,16 @@ in {
           aliases = ["vim"];
           hosts.python3.enable = true;
           hosts.node.enable = true;
+          # neovim 0.13 renamed nvim.desktop to org.neovim.nvim.desktop, but the
+          # nixCats wrapper still reads the old name. Restore it until nixCats
+          # catches up (its main branch still hardcodes the old path).
+          neovim-unwrapped = pkgs.neovim-unwrapped.overrideAttrs (o: {
+            postInstall =
+              (o.postInstall or "")
+              + ''
+                ln -sf org.neovim.nvim.desktop "$out/share/applications/nvim.desktop"
+              '';
+          });
         };
         categories = {
           general = true;

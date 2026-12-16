@@ -16,6 +16,7 @@
     ./kdenlive.nix
     ./obs.nix
     ./audacity.nix
+    ./easyeffects.nix
     ./spotube.nix
     ./spicetify.nix
     #./inform7.nix
