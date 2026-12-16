@@ -27,31 +27,44 @@ current_sys="$(readlink -f /run/current-system 2>/dev/null || true)"
 hm_profiles="${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles"
 current_hm="$(readlink -f "$hm_profiles/home-manager" 2>/dev/null || true)"
 
-if [ "$target_sys" != "$current_sys" ]; then
-	nix build --accept-flake-config --keep-going --out-link "$gc_tmp/sys" --log-format internal-json -v "${sys_drv}^out" 2>&1 | nom --json
-	sudo nixos-rebuild switch --store-path "$target_sys"
-	if [ -n "$current_sys" ] && [ -e "$current_sys" ]; then
-		nvd diff "$current_sys" "$target_sys"
-	fi
-else
-	echo "nixos: up to date"
-fi
+if [ "$target_sys" != "$current_sys" ]; then build_sys=1; else build_sys=0; fi
+if [ "$target_hm" != "$current_hm" ]; then build_hm=1; else build_hm=0; fi
 
-if [ "$target_hm" != "$current_hm" ]; then
+# Build everything that needs the network before activating anything. The system
+# switch restarts NetworkManager and briefly drops DNS, so a build run after it
+# can fail to reach the substituters. Activation below only touches store paths
+# that already exist.
+if [ "$build_sys" = 1 ]; then
+	nix build --accept-flake-config --keep-going --out-link "$gc_tmp/sys" --log-format internal-json -v "${sys_drv}^out" 2>&1 | nom --json
+fi
+if [ "$build_hm" = 1 ]; then
 	if [ "$(readlink "$HOME/.nix-profile" 2>/dev/null || true)" = "/etc/profiles/per-user/ang3lo" ]; then
 		ln -sfn "$HOME/.local/state/nix/profile" "$HOME/.nix-profile"
 	fi
 	mkdir -p "$hm_profiles"
 	nix build --accept-flake-config --out-link "$gc_tmp/hm" --log-format internal-json -v "${hm_drv}^out" 2>&1 | nom --json
+fi
+
+if [ "$build_sys" = 1 ]; then
+	sudo nixos-rebuild switch --store-path "$target_sys"
+else
+	echo "nixos: up to date"
+fi
+
+if [ "$build_hm" = 1 ]; then
 	if [ -e "$target_hm/gen-version" ]; then
 		nix-env --profile "$hm_profiles/home-manager" --set "$target_hm"
 		HOME_MANAGER_BACKUP_EXT="hm-backup" "$target_hm/activate" --driver-version 1
 	else
 		HOME_MANAGER_BACKUP_EXT="hm-backup" "$target_hm/activate"
 	fi
-	if [ -n "$current_hm" ] && [ -e "$current_hm" ]; then
-		nvd diff "$current_hm" "$target_hm"
-	fi
 else
 	echo "home-manager: up to date"
+fi
+
+if [ "$build_sys" = 1 ] && [ -n "$current_sys" ] && [ -e "$current_sys" ]; then
+	nvd diff "$current_sys" "$target_sys"
+fi
+if [ "$build_hm" = 1 ] && [ -n "$current_hm" ] && [ -e "$current_hm" ]; then
+	nvd diff "$current_hm" "$target_hm"
 fi

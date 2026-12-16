@@ -1,4 +1,8 @@
 {
+  config,
+  lib,
+  ...
+}: {
   imports = [
     ./bat.nix
     ./direnv.nix
@@ -30,7 +34,9 @@
       path = "$HOME/.zsh_history";
     };
 
-    initContent = ''
+    # Gated by my.geminiWeb2api.enable: a terminal agy picks up the proxy from
+    # here, so the switch in dev/code-editors/gemini-cli.nix turns it off too.
+    initContent = lib.optionalString config.my.geminiWeb2api.enable ''
       for p in /run/agenix /run/secrets; do
         if [[ -z "$GOOGLE_GEMINI_BASE_URL" && -f "$p/gemini_base_url" ]]; then
           export GOOGLE_GEMINI_BASE_URL="$(< "$p/gemini_base_url")"

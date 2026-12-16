@@ -3,6 +3,24 @@
 # Workspaces and widths come from the window rules in config.kdl. This only
 # launches the apps in the order their columns should appear.
 
+# startup-focus.nix writes this non-empty before niri starts so nothing grabs
+# focus while the layout builds. Empty it and reload to restore normal focus.
+# The trap also handles an early exit.
+no_focus_rule="/run/user/$(id -u)/niri-no-focus.kdl"
+restore_focus() {
+	: >"$no_focus_rule"
+	niri msg action load-config-file
+	# Land on the browser, falling back to the editor if it is not up yet
+	local browser
+	browser=$(niri msg -j windows | jq -r 'first(.[] | select(.app_id | test("(?i)^zen")) | .id) // empty')
+	if [[ -n $browser ]]; then
+		niri msg action focus-window --id "$browser"
+	else
+		niri msg action focus-workspace nix-config
+	fi
+}
+trap restore_focus EXIT
+
 win_id() {
 	niri msg -j windows | jq -r --arg a "$1" --arg t "${2:-}" \
 		'first(.[] | select((.app_id == $a or ($a == "com.discord.libdiscord" and (.app_id == "sunbird" or .app_id == "discord-phoenix" or .app_id == "equibop"))) and (.title // "" | startswith($t))) | .id) // empty'

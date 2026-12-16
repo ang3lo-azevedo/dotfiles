@@ -6,6 +6,14 @@
 // projector has no pin, so the GUI fully controls it.
 include "monitor.kdl"
 
+// Render on the iGPU so the eGPU is only a secondary scanout device. niri picks
+// its render GPU once at startup, so if it rendered on the eGPU a reattach would
+// kill the whole session. Pinned here, an eGPU replug only re-adds its monitors.
+// renderD128 is the integrated GPU at PCI 00:02.0, which never renumbers.
+debug {
+    render-drm-device "/dev/dri/renderD128"
+}
+
 // This config is in the KDL format: https://kdl.dev
 // "/-" comments out the following node.
 // Check the wiki for a full description of the configuration:
@@ -103,6 +111,7 @@ input {
     }
 
     touch {
+
 
 
 
@@ -918,3 +927,7 @@ include optional=true "/run/user/1000/niri-egpu-ignore.kdl"
 
 // written before niri starts, see renderOnEgpu in egpu-disconnect.nix
 include optional=true "/run/user/1000/niri-egpu-render.kdl"
+
+// non-empty only during the login restore so restored and launched windows do
+// not steal focus, see startup-focus.nix and right-screen.sh
+include optional=true "/run/user/1000/niri-no-focus.kdl"

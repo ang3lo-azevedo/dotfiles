@@ -95,6 +95,9 @@ in {
   home.packages = [
     pkgs.dejavu_fonts
     pkgs.nerd-fonts.jetbrains-mono
+    # Zed's default UI and editor fonts, shipped upstream as "Zed Plex". nixpkgs
+    # does not bundle them, so Zed needs them from the system to look stock.
+    pkgs.ibm-plex
   ];
 
   stylix = {

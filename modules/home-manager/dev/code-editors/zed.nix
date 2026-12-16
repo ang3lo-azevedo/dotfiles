@@ -173,6 +173,11 @@ in {
       # mkForce: the stylix zed target sets its own base16 theme
       theme = lib.mkForce "Perfect Dark";
       icon_theme = "Material Icon Theme";
+      # Keep Zed on its own default fonts (IBM Plex). The stylix zed target
+      # otherwise points these at the system monospace and sans, which would
+      # pull in Lilex and Inter. Lilex stays the coding font in Ghostty.
+      buffer_font_family = lib.mkForce "IBM Plex Mono";
+      ui_font_family = lib.mkForce "IBM Plex Sans";
       buffer_font_fallbacks = [
         "Apple Color Emoji"
         "JetBrainsMono Nerd Font Mono"

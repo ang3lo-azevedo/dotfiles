@@ -65,10 +65,8 @@
     };
 
   gta6-larp = mkLauncher "gta6-larp" pkgs.larp;
-  # unreleased main, to compare against the rc.3 pin. Shares the same data dir
-  gta6-larp-main = mkLauncher "gta6-larp-main" pkgs.larp-main;
 in {
-  home.packages = [gta6-larp gta6-larp-main];
+  home.packages = [gta6-larp];
 
   xdg = {
     configFile."larp/linux.env".text = ''
@@ -87,13 +85,6 @@ in {
       gta6-larp = {
         name = "GTA VI (larp)";
         exec = "${gta6-larp}/bin/gta6-larp";
-        inherit icon;
-        categories = ["Game"];
-      };
-
-      gta6-larp-main = {
-        name = "GTA VI (larp main)";
-        exec = "${gta6-larp-main}/bin/gta6-larp-main";
         inherit icon;
         categories = ["Game"];
       };

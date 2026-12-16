@@ -21,4 +21,5 @@ in {
   "nixbuild_key.age".publicKeys = usersAndSystems;
   "gemini_api_key.age".publicKeys = usersAndSystems;
   "gemini_base_url.age".publicKeys = usersAndSystems;
+  "max98390-galaxybook.bin.age".publicKeys = usersAndSystems;
 }
