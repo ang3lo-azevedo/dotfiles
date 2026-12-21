@@ -26,6 +26,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # GTA VI natively over patched RADV. Hosted on Radicle, fetched from a seed's git mirror
+    pengvin = {
+      url = "git+https://iris.radicle.network/z2K8fticzSEZb5PF9YDFk2GHY3V3b.git?ref=main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     th3m1ghtyduck-nur = {
       url = "github:th3m1ghtyduck/nur-packages";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -173,6 +179,12 @@
     # Pear Desktop (formerly youtube-music)
     pear-desktop = {
       url = "github:h-banii/youtube-music-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Sonata: Tauri/Rust multi-source music player, ships its own flake
+    sonata = {
+      url = "github:MehmetCanWT/sonata";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

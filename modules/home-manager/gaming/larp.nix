@@ -6,7 +6,8 @@
   ...
 }: let
   gamesUuid = "5c0f37e8-7132-40a6-aa5b-e83c35ba83aa";
-  gtaDir = "/run/media/${config.home.username}/${gamesUuid}/games/gtavii";
+  extRoot = "/mnt/external";
+  gtaDir = "${extRoot}/games/gtavii";
   gameDir = "${gtaDir}/GTA6.Xbox.v1.0.2.1-CYBERLEEK";
   # copied from the game on first launch, the drive isn't mounted at login
   icon = "${config.xdg.dataHome}/icons/gta6.png";
@@ -26,9 +27,10 @@
         pkgs.util-linux
         pkgs.procps
         pkgs.umu-launcher
+        pkgs.gamemode
       ];
       text = ''
-        games="/run/media/$USER/${gamesUuid}"
+        games="${extRoot}"
 
         if pgrep -f 'larp\.exe' > /dev/null; then
           echo "GTA VI is already running." >&2
@@ -60,7 +62,7 @@
         fi
 
         # args after -- go to larp.exe
-        exec larp-run "$@" -- --console series-s
+        exec gamemoderun larp-run "$@" -- --console series-s
       '';
     };
 

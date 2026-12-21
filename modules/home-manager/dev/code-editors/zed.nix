@@ -39,6 +39,15 @@
     max_tokens = 65536;
   };
 
+  # Zed sends max_tokens to ollama as num_ctx, so keep it at OLLAMA_CONTEXT_LENGTH.
+  mkOllama = name: display_name: {
+    inherit name display_name;
+    max_tokens = 32768;
+    # Zed assumes no tool support for listed models, and without tools the agent
+    # can only paste code into the chat instead of editing files.
+    supports_tools = true;
+  };
+
   keyLoader = ''
     if [ -z "''${GEMINI_WEB2API_API_KEY:-}" ]; then
       for p in /run/agenix /run/secrets; do
@@ -262,16 +271,27 @@ in {
         (mkModel "gemini-canvas" "Gemini Canvas")
         (mkModel "gemini-music" "Gemini Music")
       ];
+      language_models.ollama = {
+        api_url = "http://localhost:11434";
+        available_models = [
+          # q3 by default since agents re-read a large context every step, q4 for
+          # hard tasks where fewer mistakes are worth ~2x slower steps
+          (mkOllama "huihui_ai/qwen3-coder-abliterated:30b-a3b-instruct-q3_K_M" "Qwen3 Coder 30B (abliterated)")
+          (mkOllama "huihui_ai/qwen3-coder-abliterated:30b-a3b-instruct-q4_K_M" "Qwen3 Coder 30B q4 (abliterated, slower)")
+          (mkOllama "huihui_ai/qwen3-abliterated:30b-a3b-instruct-2507-q4_K_M" "Qwen3 30B (abliterated)")
+          (mkOllama "huihui_ai/qwen3-abliterated:8b" "Qwen3 8B (abliterated, undocked)")
+        ];
+      };
       agent = {
         enable_feedback = false;
 
         default_model = {
-          provider = "gemini-web2api";
-          model = "gemini-4-hydrogen";
+          provider = "ollama";
+          model = "huihui_ai/qwen3-coder-abliterated:30b-a3b-instruct-q3_K_M";
         };
         commit_message_model = {
-          provider = "gemini-web2api";
-          model = "gemini-3.8-flash";
+          provider = "ollama";
+          model = "huihui_ai/qwen3-abliterated:8b";
         };
 
         dock = "right";

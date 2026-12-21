@@ -10,6 +10,8 @@
     ./xdg-portal.nix
     ./logind.nix
     ./bloodhound-ce.nix
+    ./ollama.nix
+    ./searxng.nix
     #./suwayomi.nix
     # ./docker-compose.nix
     # ./stacks

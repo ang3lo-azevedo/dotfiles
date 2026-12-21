@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//run/current-system/sw/share/**)",
+      "Read(//usr/share/**)",
+      "Read(//etc/**)",
+      "Bash(niri --version)",
+      "Read(//nix/store/wmvphip4wib1v5rawgidrzl7bn26b9qx-system-path/share/**)",
+      "Bash(nix eval *)",
+      "Bash(xargs -I{} cat {})",
+      "Bash(xargs cat)",
+      "Bash(xargs sed -n '235,250p')"
+    ]
+  }
+}

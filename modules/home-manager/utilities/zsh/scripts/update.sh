@@ -15,7 +15,6 @@ updaters=(
 	nemyu
 	smiley-eglantine
 	discord-phoenix
-	sunbird
 )
 
 for name in "${updaters[@]}"; do

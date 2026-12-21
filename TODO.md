@@ -20,13 +20,15 @@
 
 ## General Stuff
 
-- [ ] Fix Zen folders
+- [ ] Add this https://github.com/traumzip/Ounce2NX
+- [ ] Add Weylus Community Edition and https://github.com/dagaza/InkBridge
+- [ ] Add a local ai search
+- [ ] Make the 3 screens like this
+- [ ] Fix the scroll to not scroll where the cursor is but where I'm touching
+- [ ] See about sonata extensions and see if it is better to use sonata or echo see difference between sonata foss and gms
+- [x] See of adding a local ai
 - [ ] Add bitwright plugins https://github.com/valeria-org/bitwright/tree/main/tools/plugins
-- [ ] Make niri have the vim motions
-- [ ] see if is there any blackarch tool worth adding https://blackarch.org/tools.html
 - [ ] Sync all the browsers settings
-- [ ] Add rest of discord addons and make middle click open on a "new tab"
-- [ ] Add this https://github.com/bottlesdevs/programs/issues/500
 - [ ] Fix when opening a new window instead of resizing the current one so both fit on the screen it is making the current one full screen
 - [ ] Create a crosswatch/floppy mpv scrobbler
 - [ ] Make nix config open on second screen

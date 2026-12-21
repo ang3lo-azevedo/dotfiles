@@ -256,13 +256,13 @@
         "format": "{icon}",
         "format-icons": {
             "notification": "\uf0f3<span foreground='red'><sup></sup></span>",
-            "none": "\uf0f3",
+            "none": "\uf0f3<span foreground='black'><sup></sup></span>",
             "dnd-notification": "\uf1f6<span foreground='red'><sup></sup></span>",
-            "dnd-none": "\uf1f6",
+            "dnd-none": "\uf1f6<span foreground='black'><sup></sup></span>",
             "inhibited-notification": "\uf0f3<span foreground='red'><sup></sup></span>",
-            "inhibited-none": "\uf0f3",
+            "inhibited-none": "\uf0f3<span foreground='black'><sup></sup></span>",
             "dnd-inhibited-notification": "\uf1f6<span foreground='red'><sup></sup></span>",
-            "dnd-inhibited-none": "\uf1f6"
+            "dnd-inhibited-none": "\uf1f6<span foreground='black'><sup></sup></span>"
         },
         "return-type": "json",
         "exec-if": "which swaync-client",

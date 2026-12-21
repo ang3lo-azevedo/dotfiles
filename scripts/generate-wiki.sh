@@ -127,6 +127,7 @@ cat <<'EOF'
 | `berberman` | berberman's flakes, provides apple-color-emoji |
 | `nirinit` | nirinit Niri window manager init helper |
 | `pear-desktop` | Pear Desktop (formerly youtube-music) electron app |
+| `sonata` | Sonata multi-source music player (Tauri GUI and terminal client) |
 | `affinity-nix` | Affinity Designer/Photo/Publisher NixOS modules |
 | `mpv-config` | Personal mpv configuration (non-flake src) |
 | `trakt-scrobbler-src` | Trakt scrobbler source used for local package (non-flake src) |

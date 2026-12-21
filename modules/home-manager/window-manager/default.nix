@@ -13,5 +13,6 @@
     ./cliphist.nix
     ./bemoji.nix
     ./lisgd.nix
+    ./touch-to-pointer.nix
   ];
 }

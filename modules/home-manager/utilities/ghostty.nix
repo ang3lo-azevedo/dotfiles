@@ -12,6 +12,11 @@
       # window cold-starts GTK/GPU/fontconfig. Forcing it on lets new windows attach to
       # the running process and open instantly.
       gtk-single-instance = true;
+
+      # Remote hosts rarely carry the xterm-ghostty terminfo, so ssh sessions
+      # break keys, colors and clear. ssh-terminfo copies it over on connect,
+      # ssh-env sets the TERM fallback. This key merges, so the other defaults stay.
+      shell-integration-features = "ssh-env,ssh-terminfo";
     };
   };
 

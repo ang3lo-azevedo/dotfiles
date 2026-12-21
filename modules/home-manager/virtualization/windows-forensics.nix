@@ -8,7 +8,10 @@
 }: let
   vmDir = "${config.home.homeDirectory}/vms/windows-forensics";
   uri = "qemu:///session";
-  ovmf = "/run/libvirt/nix-ovmf";
+  # libvirtd here is socket activated and idles out, so /run/libvirt/nix-* is gone
+  # on a fresh boot and defining this session VM against those paths fails, which
+  # aborts the whole home activation. These store paths are what the links rename.
+  ovmf = "${pkgs.OVMFFull.fd}/FV";
   uuid = "6f0a3c1e-5b7d-4e2a-9c41-0d1f8a7b2e55";
   windowsUser = config.home.username;
 
@@ -232,10 +235,10 @@
       loader = {
         readonly = true;
         type = "pflash";
-        path = "${ovmf}/edk2-x86_64-code.fd";
+        path = "${ovmf}/OVMF_CODE.fd";
       };
       nvram = {
-        template = "${ovmf}/edk2-i386-vars.fd";
+        template = "${ovmf}/OVMF_VARS.fd";
         path = "${config.xdg.configHome}/libvirt/qemu/nvram/windows-forensics_VARS.fd";
       };
       # an empty disk falls through to the Windows installer
@@ -369,7 +372,7 @@
       ];
     };
     devices = {
-      emulator = "/run/libvirt/nix-emulators/qemu-system-x86_64";
+      emulator = "${pkgs.qemu_kvm}/bin/qemu-system-x86_64";
       disk = [
         {
           type = "file";
