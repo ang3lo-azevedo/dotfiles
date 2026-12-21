@@ -115,6 +115,9 @@ in {
       # rofi is unused, and its stylix target sets the renamed programs.rofi.font,
       # which warns on every evaluation
       rofi.enable = false;
+      # same for river (niri is the compositor here): its target still sets the
+      # renamed wayland.windowManager.river.settings
+      river.enable = false;
 
       gtk.extraCss = ''
         * {

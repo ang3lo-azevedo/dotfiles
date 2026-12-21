@@ -19,6 +19,8 @@
     ./easyeffects.nix
     ./spotube.nix
     ./spicetify.nix
+    ./echo-music.nix
+    ./sonata.nix
     #./inform7.nix
   ];
 }

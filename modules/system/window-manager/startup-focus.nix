@@ -3,13 +3,16 @@
   pkgs,
   ...
 }: let
-  # While this include is non-empty, no window grabs focus on open, so the login
-  # restore (nirinit and right-screen.sh) builds the layout without the view
-  # scrolling to each new app. right-screen.sh empties it and reloads at the end.
+  # While this include is non-empty, restored windows neither grab focus nor
+  # animate, so the login restore builds the layout without scrolling or sliding
+  # to each app. right-screen.sh empties it and reloads at the end.
   no-focus = pkgs.writeShellScript "niri-no-focus" ''
     cat > "$1" <<'KDL'
     window-rule {
         open-focused false
+    }
+    animations {
+        off
     }
     KDL
   '';

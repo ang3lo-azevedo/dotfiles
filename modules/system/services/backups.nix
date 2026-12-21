@@ -14,17 +14,43 @@
     passwordFile = resticPassword;
     rcloneConfigFile = rcloneConf;
     exclude = [
-      # Cache
+      # Cache & temp
       "/home/*/.cache"
-
-      # Trash
       "/home/*/.local/share/Trash"
 
-      # VMs
-      #"/persist/var/lib/libvirt/images"
+      # Build / package manager caches
+      "/home/*/.gradle"
+      "/home/*/.npm"
+      "/home/*/.m2"
+      "/home/*/.cargo/registry"
+      "/home/*/.cargo/git"
 
-      # Core dumps
+      # Containers
+      "/home/*/.local/share/containers"
+
+      # Re-downloadable Steam & Proton data (keeps compatdata saves)
+      "/home/*/.local/share/Steam/steamapps/common"
+      "/home/*/.local/share/Steam/steamapps/shadercache"
+      "/home/*/.local/share/Steam/steamapps/downloading"
+      "/home/*/.local/share/Steam/compatibilitytools.d"
+      "/home/*/.local/share/Steam/appcache"
+
+      # Unity Hub editor installs
+      "/home/*/Unity/Hub/Editor"
+
+      # VMs & downloads (uncomment if you don't want these backed up)
+      #"/persist/var/lib/libvirt/images"
+      #"/home/*/vms"
+      #"/home/*/Downloads"
+
+      # System logs & core dumps
       "/persist/var/lib/systemd/coredump"
+      "/persist/var/lib/systemd/journal"
+    ];
+    pruneOpts = [
+      "--keep-daily 7"
+      "--keep-weekly 4"
+      "--keep-monthly 6"
     ];
     timerConfig = {
       OnCalendar = "daily";

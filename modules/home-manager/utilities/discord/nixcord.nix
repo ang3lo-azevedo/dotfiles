@@ -1,6 +1,5 @@
 {
   inputs,
-  config,
   lib,
   pkgs,
   ...
@@ -9,7 +8,9 @@
     inputs.nixcord.homeModules.nixcord
   ];
 
-  stylix.targets.nixcord.fonts.enable = false;
+  # Off: theming reads the pre-rename discord.equicord.enable nixcord dropped a
+  # default for, and only themes the Electron and Equibop clients, not Phoenix.
+  stylix.targets.nixcord.enable = false;
 
   # Make config files writable for apps that panic on read-only configs
   home.activation.fixConfigFiles = lib.hm.dag.entryAfter ["linkGeneration"] ''
@@ -74,15 +75,12 @@
         };
       };
     };
-    discord = {
-      enable = false;
-      vencord.enable = false;
-      equicord.enable = true;
-      commandLineArgs = [
-        "--disable-gpu"
-        "--enable-features=UseOzonePlatform,WaylandWindowDecorations,WebRTCPipeWireCapturer"
-        "--ozone-platform-hint=auto"
-      ];
+    # Sunbird's runtime bypasses Phoenix's account access gate, which this
+    # account is not on. installPackage is off so discord-phoenix.nix wraps it.
+    discord.phoenix = {
+      enable = true;
+      clientMod = "sunbird";
+      installPackage = false;
     };
     equibop = {
       enable = true;
@@ -227,6 +225,7 @@
   };
 
   xdg.mimeApps.defaultApplications = {
-    "x-scheme-handler/discord" = ["${config.home.sessionVariables.DISCORD}.desktop"];
+    # Phoenix ships its desktop entry under the app-id, not the launcher name
+    "x-scheme-handler/discord" = ["com.discord.libdiscord.desktop"];
   };
 }

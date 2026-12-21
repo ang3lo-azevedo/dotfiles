@@ -55,7 +55,6 @@ in {
   archi = pinLocal prev.archi;
   aurora = pinLocal prev.aurora;
   aiostreams-desktop = pinLocal prev.aiostreams-desktop;
-  sunbird = pinLocal prev.sunbird;
   kytyps5 = pinLocal prev.kytyps5;
   anyps5 = pinLocal prev.anyps5;
   cura-appimage = pinLocal prev.cura-appimage;

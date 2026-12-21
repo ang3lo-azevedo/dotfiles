@@ -9,7 +9,7 @@
 browser='.app_id // "" | test("^zen"; "i")'
 # The nix-config editor keeps its named workspace on the laptop screen
 editor='(.app_id // "" | test("^(dev\\.zed\\.Zed|antigravity-ide|(vs)?codium)$"; "i")) and (.title // "" | test("^nix-config( |$)") | not)'
-discord='.app_id // "" | test("^(equibop|sunbird|discord-phoenix|com\\.discord\\.libdiscord)$"; "i")'
+discord='.app_id // "" | test("^(equibop|discord-phoenix|com\\.discord\\.libdiscord)$"; "i")'
 
 outputs() {
 	niri msg -j outputs | jq -r '[.[] | select(.logical != null) | .name] | sort | join(" ")'
@@ -105,7 +105,7 @@ arrange() {
 	if ((count < 3)); then
 		for app in "$discord" '.app_id == "zapfast"' '.app_id // "" | test("spotify"; "i")'; do
 			case $app in
-			*equibop* | *discord* | *sunbird*) width=1534 ;;
+			*equibop* | *discord*) width=1534 ;;
 			*zapfast*) width=1407 ;;
 			*)
 				((count == 1)) || continue

@@ -1,22 +1,8 @@
 {
   config,
-  lib,
   pkgs,
   ...
 }: let
-  themeCss = pkgs.replaceVars ./sunbird/stylix.theme.css {
-    inherit
-      (config.lib.stylix.colors.withHashtag)
-      base00
-      base01
-      base02
-      base03
-      base04
-      base05
-      base07
-      ;
-  };
-
   pulseCorkFilter = pkgs.stdenv.mkDerivation {
     pname = "pulse-cork-filter";
     version = "0.1.0";
@@ -36,35 +22,29 @@
     '';
   };
 
-  wrapWithPulseFilter = pkg: binName:
-    pkgs.symlinkJoin {
-      name = "${pkg.pname or binName}-pulse-filtered";
-      paths = [pkg];
+  # nixcord builds Phoenix but installPackage is off, so wrap its final package
+  # here for env it gives no option to set.
+  phoenix = config.programs.nixcord.finalPackage.phoenix;
+in {
+  home.packages = [
+    (pkgs.symlinkJoin {
+      name = "discord-phoenix-wrapped";
+      paths = [phoenix];
       nativeBuildInputs = [pkgs.makeWrapper];
       postBuild = ''
         if [ -L "$out/bin" ]; then
           rm "$out/bin"
           mkdir -p "$out/bin"
-          ln -s "${pkg}/bin/"* "$out/bin/"
+          ln -s "${phoenix}/bin/"* "$out/bin/"
         fi
-        rm -f "$out/bin/${binName}"
-        makeWrapper "${pkg}/bin/${binName}" "$out/bin/${binName}" \
-          --prefix LD_PRELOAD : "${pulseCorkFilter}/lib/libpulse-cork-filter.so"
+        rm -f "$out/bin/discord-phoenix"
+        # Lunar Lake's iHD H.264 encode corrupts screen shares to green, so deny
+        # VA-API and let it software-encode. Loses hardware decode too, cheap here.
+        makeWrapper "${phoenix}/bin/discord-phoenix" "$out/bin/discord-phoenix" \
+          --prefix LD_PRELOAD : "${pulseCorkFilter}/lib/libpulse-cork-filter.so" \
+          --set LIBVA_DRIVER_NAME disabled
       '';
-      meta = pkg.meta or {};
-    };
-in {
-  home.packages = [
-    (wrapWithPulseFilter pkgs.discord-phoenix "discord-phoenix")
-    (wrapWithPulseFilter pkgs.sunbird "sunbird")
+      meta = phoenix.meta or {};
+    })
   ];
-
-  home.activation.discordPhoenixStylixTheme = lib.hm.dag.entryAfter ["linkGeneration"] ''
-    $DRY_RUN_CMD ${pkgs.bash}/bin/bash ${./sunbird/setup-theme.sh} \
-      "${config.xdg.dataHome}/discord-phoenix/sunbird" \
-      "${themeCss}" \
-      "${./sunbird/themes.json}" \
-      "${./sunbird/desktop-themes.json}" \
-      "${pkgs.jq}/bin/jq"
-  '';
 }

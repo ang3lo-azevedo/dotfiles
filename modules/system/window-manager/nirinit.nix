@@ -14,8 +14,7 @@
         "org.mozilla.firefox" = "firefox";
         "Code" = "code";
         "Spotify" = "spotify";
-        "com.discord.libdiscord" = "sunbird";
-        "sunbird" = "sunbird";
+        "com.discord.libdiscord" = "discord-phoenix";
       };
       # right-screen.sh lays these out. Zed restores its own session, so one
       # spawn per saved window would leave extra blank windows
@@ -25,7 +24,6 @@
         "com.discord.libdiscord"
         "dev.zed.Zed"
         "equibop"
-        "sunbird"
         "zapfast"
       ];
     };

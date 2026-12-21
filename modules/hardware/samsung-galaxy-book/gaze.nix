@@ -24,5 +24,10 @@
   };
 
   # not on login: the camera relay only starts inside the session
-  security.pam.services.swaylock.gaze.enable = true;
+  security.pam.services.swaylock.gaze = {
+    enable = true;
+    # run the face scan alongside the password prompt so typing the password and
+    # pressing enter unlocks right away instead of waiting out the scan
+    simultaneous = true;
+  };
 }

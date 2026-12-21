@@ -10,7 +10,7 @@
       TERMINAL = "ghostty";
       EXPLORER = "$TERMINAL +new-window -e yazi";
       MUSIC_PLAYER = "spotify";
-      DISCORD = "sunbird";
+      DISCORD = "discord-phoenix";
       YOUTUBE_PLAYER = "grayjay";
     };
   };

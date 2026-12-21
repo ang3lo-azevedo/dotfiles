@@ -8,9 +8,11 @@
     ./steamidra.nix
     ./onlinefix.nix
     ./prismlauncher.nix
+    ./steamtinkerlaunch.nix
     ./hookshot.nix
     ./lichii-shader-sync.nix
     ./larp.nix
+    ./pengvin.nix
     ./vr
     ./emulators
   ];
