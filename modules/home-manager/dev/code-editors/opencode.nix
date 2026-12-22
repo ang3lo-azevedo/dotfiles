@@ -1,9 +1,10 @@
 {lib, ...}: let
-  # Match OLLAMA_CONTEXT_LENGTH. ollama rejects larger requests instead of
-  # truncating them, and opencode then loops re-reading the same file.
-  limit = {
-    context = 32768;
-    output = 4096;
+  # Match llama-swap's --ctx-size. llama-server rejects larger requests instead of
+  # truncating them, and opencode then loops re-reading the same file. All three
+  # reason before answering, so the output allowance is large.
+  limit = context: {
+    inherit context;
+    output = 16384;
   };
 in {
   programs.opencode = {
@@ -15,28 +16,24 @@ in {
     cli.theme = "stylix";
     tui = lib.mkForce {};
 
-    # local ollama as an OpenAI-compatible provider, so the models show up in
+    # local llama-swap as an OpenAI-compatible provider, so the models show up in
     # opencode alongside the cloud ones
-    settings.provider.ollama = {
+    settings.provider.llama-cpp = {
       npm = "@ai-sdk/openai-compatible";
-      name = "Ollama (local)";
-      options.baseURL = "http://localhost:11434/v1";
+      name = "llama.cpp (local)";
+      options.baseURL = "http://127.0.0.1:8081/v1";
       models = {
-        "huihui_ai/qwen3-coder-abliterated:30b-a3b-instruct-q3_K_M" = {
-          name = "Qwen3 Coder 30B (abliterated)";
-          inherit limit;
+        qwen4-35b-a3b-coder = {
+          name = "Qwen4 35B Coder build (abliterated)";
+          limit = limit 98304;
         };
-        "huihui_ai/qwen3-coder-abliterated:30b-a3b-instruct-q4_K_M" = {
-          name = "Qwen3 Coder 30B q4 (abliterated, slower)";
-          inherit limit;
+        qwen4-35b-a3b = {
+          name = "Qwen4 35B (abliterated)";
+          limit = limit 131072;
         };
-        "huihui_ai/qwen3-abliterated:30b-a3b-instruct-2507-q4_K_M" = {
-          name = "Qwen3 30B (abliterated)";
-          inherit limit;
-        };
-        "huihui_ai/qwen3-abliterated:8b" = {
-          name = "Qwen3 8B (abliterated, undocked)";
-          inherit limit;
+        "minicpm5-15b-a2.5b" = {
+          name = "MiniCPM5 15B-A2.5B (abliterated, undocked)";
+          limit = limit 131072;
         };
       };
     };

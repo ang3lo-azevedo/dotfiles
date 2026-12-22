@@ -28,7 +28,10 @@
       {
         hostName = "eu.nixbuild.net";
         system = "x86_64-linux";
-        maxJobs = 16;
+        # Each build gets its own remote VM, so this only caps how many run at once.
+        # With every slot busy Nix builds locally instead, and a crate-per-derivation
+        # Rust package can fill 16 and push a big build onto the 4-core laptop.
+        maxJobs = 64;
         speedFactor = 1;
         supportedFeatures = [
           "benchmark"

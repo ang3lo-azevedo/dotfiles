@@ -1,8 +1,19 @@
-_: let
+{
+  lib,
+  pkgs,
+  ...
+}: let
   # generated on first boot so the key never lands in the world-readable store
   secretFile = "/var/lib/searx-secret/env";
+
+  searx-secret = pkgs.writeShellApplication {
+    name = "searx-secret";
+    runtimeInputs = [pkgs.coreutils];
+    runtimeEnv.SECRET_FILE = secretFile;
+    text = builtins.readFile ./searxng/scripts/searx-secret.sh;
+  };
 in {
-  # Loopback-only search backend for open-webui (ollama.nix reads the port). The
+  # Loopback-only search backend for open-webui (llama-cpp.nix reads the port). The
   # public searxng.pi instance keeps its JSON API closed, and this one also works
   # away from home.
   services.searx = {
@@ -43,12 +54,9 @@ in {
     wantedBy = ["searx-init.service"];
     before = ["searx-init.service" "searx.service"];
     unitConfig.ConditionPathExists = "!${secretFile}";
-    serviceConfig.Type = "oneshot";
-    script = ''
-      install -d -m 0700 ${dirOf secretFile}
-      umask 077
-      key=$(head -c 32 /dev/urandom | sha256sum | cut -d' ' -f1)
-      printf 'SEARX_SECRET_KEY=sx%s\n' "$key" > ${secretFile}
-    '';
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = lib.getExe searx-secret;
+    };
   };
 }
