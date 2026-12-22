@@ -10,27 +10,7 @@
       pkgs.git
       pkgs.wl-clipboard
     ];
-    text = ''
-      diff=$(git diff --cached)
-      [[ -n $diff ]] || diff=$(git diff HEAD)
-      if [[ -z $diff ]]; then
-        echo "no changes to describe" >&2
-        exit 1
-      fi
-
-      {
-        echo "Recent subjects:"
-        git log -10 --format=%s
-        echo
-        echo "Status:"
-        git status --short
-        echo
-        echo "Diff:"
-        head -c 100000 <<<"$diff"
-      } | claude -p --model haiku --tools "" --no-session-persistence \
-        --system-prompt "You write git commit messages. Reply with the commit message only: no preamble, no code fences, no trailers. Match the style of the recent subjects. Keep the subject under 72 characters and add a body only when the change needs explaining." \
-        | tee /dev/stderr | wl-copy --trim-newline
-    '';
+    text = builtins.readFile ./scripts/zed-commit-msg.sh;
   };
   commitMsgTask = "commit message to clipboard";
   rightDockWidth = 300;
@@ -39,46 +19,40 @@
     max_tokens = 65536;
   };
 
-  # Zed sends max_tokens to ollama as num_ctx, so keep it at OLLAMA_CONTEXT_LENGTH.
-  mkOllama = name: display_name: {
-    inherit name display_name;
-    max_tokens = 32768;
-    # Zed assumes no tool support for listed models, and without tools the agent
-    # can only paste code into the chat instead of editing files.
-    supports_tools = true;
+  # max_tokens matches the model's llama-swap --ctx-size, which rejects longer requests
+  mkLocal = name: display_name: max_tokens: {
+    inherit name display_name max_tokens;
+    # Zed rejects the whole settings file if any of these is missing. Without
+    # tools the agent can only paste code into the chat instead of editing files,
+    # and llama-server has no vision projector loaded for images.
+    capabilities = {
+      tools = true;
+      images = false;
+      parallel_tool_calls = false;
+      prompt_cache_key = false;
+    };
   };
 
-  keyLoader = ''
-    if [ -z "''${GEMINI_WEB2API_API_KEY:-}" ]; then
-      for p in /run/agenix /run/secrets; do
-        if [ -f "$p/gemini_api_key" ]; then
-          export GEMINI_WEB2API_API_KEY="$(cat "$p/gemini_api_key")"
-          break
-        fi
-      done
-    fi
-  '';
+  gemini-url = pkgs.writeShellApplication {
+    name = "zed-gemini-url";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.jq
+    ];
+    text = builtins.readFile ./scripts/zed-gemini-url.sh;
+  };
+
   zedPackage = pkgs.symlinkJoin {
     name = "zed-editor-web2api";
     paths = [pkgs.zed-editor];
     nativeBuildInputs = [pkgs.makeWrapper];
-    postBuild = ''
-      rm -f "$out/bin/zeditor"
-      makeWrapper ${pkgs.zed-editor}/bin/zeditor "$out/bin/zeditor" \
-        --run ${lib.escapeShellArg keyLoader}
-    '';
+    ZEDITOR = "${pkgs.zed-editor}/bin/zeditor";
+    KEY_LOADER = "${./scripts/zed-gemini-key.sh}";
+    postBuild = builtins.readFile ./scripts/zed-wrap.sh;
   };
 in {
   home.activation.zedOpenAiUrl = lib.hm.dag.entryAfter ["writeBoundary"] ''
-    zedSettings="${config.home.homeDirectory}/.config/zed/settings.json"
-    for p in /run/agenix /run/secrets; do
-      if [ -f "$p/gemini_base_url" ] && [ -f "$zedSettings" ]; then
-        BASE_URL="$(cat "$p/gemini_base_url")"
-        $DRY_RUN_CMD ${pkgs.jq}/bin/jq --arg url "$BASE_URL/v1" '.language_models.openai_compatible["gemini-web2api"].api_url = $url' "$zedSettings" > "$zedSettings.tmp"
-        $DRY_RUN_CMD mv -f "$zedSettings.tmp" "$zedSettings"
-        break
-      fi
-    done
+    run ${lib.getExe gemini-url} "${config.home.homeDirectory}/.config/zed/settings.json"
   '';
 
   # Fonts come from the stylix zed target.
@@ -177,6 +151,9 @@ in {
 
       autosave.after_delay.milliseconds = 1000;
       relative_line_numbers = "enabled";
+      vim_mode = true;
+      # By default d, x and c overwrite the system clipboard too
+      vim.use_system_clipboard = "on_yank";
       # Inferred types and parameter names inline, from the language servers
       inlay_hints.enabled = true;
       # mkForce: the stylix zed target sets its own base16 theme
@@ -271,27 +248,52 @@ in {
         (mkModel "gemini-canvas" "Gemini Canvas")
         (mkModel "gemini-music" "Gemini Music")
       ];
-      language_models.ollama = {
-        api_url = "http://localhost:11434";
+      # local llama-swap, which ignores the key but Zed refuses to send without one
+      language_models.openai_compatible.llama-cpp = {
+        api_url = "http://127.0.0.1:8081/v1";
         available_models = [
-          # q3 by default since agents re-read a large context every step, q4 for
-          # hard tasks where fewer mistakes are worth ~2x slower steps
-          (mkOllama "huihui_ai/qwen3-coder-abliterated:30b-a3b-instruct-q3_K_M" "Qwen3 Coder 30B (abliterated)")
-          (mkOllama "huihui_ai/qwen3-coder-abliterated:30b-a3b-instruct-q4_K_M" "Qwen3 Coder 30B q4 (abliterated, slower)")
-          (mkOllama "huihui_ai/qwen3-abliterated:30b-a3b-instruct-2507-q4_K_M" "Qwen3 30B (abliterated)")
-          (mkOllama "huihui_ai/qwen3-abliterated:8b" "Qwen3 8B (abliterated, undocked)")
+          (mkLocal "qwen4-35b-a3b-coder" "Qwen4 35B Coder build (abliterated)" 98304)
+          (mkLocal "qwen4-35b-a3b" "Qwen4 35B (abliterated)" 131072)
+          (mkLocal "minicpm5-15b-a2.5b" "MiniCPM5 15B-A2.5B (abliterated, undocked)" 131072)
         ];
       };
       agent = {
         enable_feedback = false;
 
+        # Compact at 40k tokens remaining rather than the default 90%: file-heavy
+        # agent turns (a reasoning reply up to 16k plus large tool outputs) can
+        # add over 24k at once, and the coder's 98k context has no room to spare.
+        # llama-server rejects an over-length request instead of truncating, and
+        # 40k keeps the summary prompt small enough that Zed does not drop its
+        # stream and return an empty summary.
+        auto_compact = {
+          enabled = true;
+          threshold = -40000;
+        };
+
+        # No prompts, except for commands that are hard to undo or leave the
+        # machine. A fetched page or a cloned repo can steer an agent that never
+        # asks, and the abliterated local models will not refuse on their own.
+        tool_permissions = {
+          default = "allow";
+          tools.terminal.always_confirm = map (pattern: {inherit pattern;}) [
+            "\\bsudo\\b"
+            "\\brm\\s+-[a-z]*r"
+            "\\bgit\\s+(push|reset\\s+--hard|clean)"
+            "\\bnixos-rebuild\\b"
+            "\\bhome-manager\\s+switch\\b"
+            "\\b(curl|wget)\\b.*\\|\\s*(ba|z)?sh\\b"
+            "\\b(dd|mkfs|wipefs|shred)\\b"
+          ];
+        };
+
         default_model = {
-          provider = "ollama";
-          model = "huihui_ai/qwen3-coder-abliterated:30b-a3b-instruct-q3_K_M";
+          provider = "llama-cpp";
+          model = "qwen4-35b-a3b-coder";
         };
         commit_message_model = {
-          provider = "ollama";
-          model = "huihui_ai/qwen3-abliterated:8b";
+          provider = "llama-cpp";
+          model = "minicpm5-15b-a2.5b";
         };
 
         dock = "right";

@@ -22,11 +22,8 @@
 
 - [ ] Add this https://github.com/traumzip/Ounce2NX
 - [ ] Add Weylus Community Edition and https://github.com/dagaza/InkBridge
-- [ ] Add a local ai search
 - [ ] Make the 3 screens like this
-- [ ] Fix the scroll to not scroll where the cursor is but where I'm touching
 - [ ] See about sonata extensions and see if it is better to use sonata or echo see difference between sonata foss and gms
-- [x] See of adding a local ai
 - [ ] Add bitwright plugins https://github.com/valeria-org/bitwright/tree/main/tools/plugins
 - [ ] Sync all the browsers settings
 - [ ] Fix when opening a new window instead of resizing the current one so both fit on the screen it is making the current one full screen
