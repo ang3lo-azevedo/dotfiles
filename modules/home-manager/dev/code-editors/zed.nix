@@ -4,15 +4,6 @@
   config,
   ...
 }: let
-  commit-msg = pkgs.writeShellApplication {
-    name = "zed-commit-msg";
-    runtimeInputs = [
-      pkgs.git
-      pkgs.wl-clipboard
-    ];
-    text = builtins.readFile ./scripts/zed-commit-msg.sh;
-  };
-  commitMsgTask = "commit message to clipboard";
   rightDockWidth = 300;
   mkModel = name: display_name: {
     inherit name display_name;
@@ -98,16 +89,6 @@ in {
       "typst"
     ];
 
-    userTasks = [
-      {
-        label = commitMsgTask;
-        command = lib.getExe commit-msg;
-        reveal = "no_focus";
-        hide = "on_success";
-        allow_concurrent_runs = false;
-      }
-    ];
-
     # explorer.confirmDelete = false
     userKeymaps = [
       {
@@ -122,21 +103,6 @@ in {
             {skip_prompt = true;}
           ];
         };
-      }
-      # Takes over the default git::GenerateCommitMessage binding
-      {
-        context = "GitCommit > Editor && mode == auto_height";
-        bindings.alt-l = [
-          "task::Spawn"
-          {task_name = commitMsgTask;}
-        ];
-      }
-      {
-        context = "CommitEditor > Editor";
-        bindings.alt-l = [
-          "task::Spawn"
-          {task_name = commitMsgTask;}
-        ];
       }
     ];
 
@@ -291,9 +257,11 @@ in {
           provider = "llama-cpp";
           model = "qwen4-35b-a3b-coder";
         };
+        # the coder is usually already loaded, so a commit message avoids a swap.
+        # Undocked it is unavailable and generation fails: write the subject by hand.
         commit_message_model = {
           provider = "llama-cpp";
-          model = "minicpm5-15b-a2.5b";
+          model = "qwen4-35b-a3b-coder";
         };
 
         dock = "right";
