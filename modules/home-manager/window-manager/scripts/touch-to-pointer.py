@@ -10,7 +10,7 @@ from math import hypot
 from evdev import AbsInfo, InputDevice, UInput, ecodes as e
 
 NIRI = "niri"
-NO_TOUCH = set(a for a in os.environ.get("TOUCH_EMU_APPS", "dev.zed.Zed").split(",") if a)
+NATIVE_TOUCH = set(a for a in os.environ.get("TOUCH_NATIVE_APPS", "").split(",") if a)
 ABS_MAX = 65535
 SCROLL_DIR = 1        # flip to -1 for traditional (non-natural) scrolling
 HR_PER_PX = 3.0       # high-res wheel units per logical pixel of finger travel
@@ -75,7 +75,8 @@ def focus_watcher():
                     windows.pop(ev["WindowClosed"]["id"], None)
                 else:
                     continue
-                state["emulate"] = windows.get(focused) in NO_TOUCH
+                app_id = windows.get(focused)
+                state["emulate"] = bool(app_id) and app_id not in NATIVE_TOUCH
         except Exception:
             pass
         state["emulate"] = False

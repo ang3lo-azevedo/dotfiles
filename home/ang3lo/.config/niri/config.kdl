@@ -126,6 +126,7 @@ input {
 
 
 
+
         map-to-output "eDP-1"
     }
 
@@ -440,6 +441,7 @@ prefer-no-csd
 
 cursor {
     xcursor-size 24
+    hide-after-inactive-ms 1000
     // shake {
     //     on
     //     max-multiplier 3.0

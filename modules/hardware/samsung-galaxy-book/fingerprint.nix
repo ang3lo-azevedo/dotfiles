@@ -18,7 +18,8 @@
 
     pam.services = {
       sudo.fprintAuth = true;
-      swaylock.fprintAuth = true;
+      # the swaylock wrapper in home-manager reads the finger itself
+      swaylock.fprintAuth = false;
       greetd.fprintAuth = true;
       polkit.fprintAuth = true;
 
@@ -46,8 +47,9 @@
       libfprint = prev.libfprint.overrideAttrs (old: {
         src = inputs.libfprint-src;
 
-        # nixpkgs patches don't apply to the fork
-        patches = [];
+        # nixpkgs patches don't apply to the fork; fail task_ssm on wait-finger
+        # timeout so the next egismoc_open does not abort with task_ssm != NULL
+        patches = [./patches/egismoc-wait-finger-task-ssm.patch];
 
         # add 1c7a:05a5
         postPatch = ''

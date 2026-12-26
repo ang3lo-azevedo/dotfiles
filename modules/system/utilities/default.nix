@@ -1,4 +1,8 @@
-{pkgs, ...}: {
+{
+  lib,
+  pkgs,
+  ...
+}: {
   imports = [
     ./zsh.nix
     ./distrobox.nix
@@ -17,9 +21,19 @@
     yubikey-manager
     pcsclite
     pcsc-tools
-    btop
+    btop-rocm
+    nvtop
     ntfs3g
   ];
+
+  # cap_perfmon lets btop read the Intel GPU PMU with perf_event_paranoid=2
+  # rocm-smi is linked via rpath, so it still loads under the capability wrapper
+  security.wrappers.btop = {
+    owner = "root";
+    group = "root";
+    capabilities = "cap_perfmon+ep";
+    source = lib.getExe pkgs.btop-rocm;
+  };
 
   services = {
     gvfs.enable = true;

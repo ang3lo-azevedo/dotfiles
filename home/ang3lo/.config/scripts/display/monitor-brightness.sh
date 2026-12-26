@@ -126,6 +126,9 @@ save_outputs() {
 # it comes back at the one from its own menu. Puts back the last one recorded here.
 restore_output() {
 	local bus saved current outputs model max restored=0 ok=0
+	# Separate fd from set_output's lock (fd 9) so startup and output-watch cannot race on DDC
+	exec 8>"$RUNTIME/monitor-brightness-$1.restore.lock"
+	flock -n 8 || return 0
 	saved=$(cat "$RUNTIME/monitor-brightness-$1" 2>/dev/null)
 	[ -n "$saved" ] || saved=$(cat "$STATE_DIR/$1" 2>/dev/null)
 	if [ -z "$saved" ]; then
@@ -145,7 +148,7 @@ restore_output() {
 	done
 	# It still reports the old value for a couple of seconds after waking, then jumps
 	# (or drops an early write while waking): keep checking and verify it sticks
-	for _ in 1 2 3 4 5 6 7 8 9 10; do
+	for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
 		[ "$(cat "$RUNTIME/monitor-brightness-$1" 2>/dev/null)" = "$saved" ] || return 0
 		bus=$(ddc_bus "$1") && current=$(ddcutil --bus "$bus" getvcp 10 --brief 2>/dev/null | awk '{print $4}')
 		if [[ $current =~ ^[0-9]+$ ]]; then

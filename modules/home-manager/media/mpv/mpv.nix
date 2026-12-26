@@ -1,9 +1,38 @@
 {
+  lib,
   pkgs,
   config,
   ...
 }: let
-  vapoursynthWithPlugins = pkgs.vapoursynth.withPlugins [pkgs.vapoursynth-mvtools];
+  openSvpflow = pkgs.stdenv.mkDerivation {
+    pname = "open-svpflow";
+    version = "0-unstable-2026-12-16";
+    src = pkgs.fetchurl {
+      url = "https://github.com/Z1xus/open-svpflow/releases/download/nightly-20261216-badc0de43f58/x86_64-unknown-linux-gnu.zip";
+      sha256 = "baa82c32aa0cdb3cf2bad1f51d366fd40715696f54f394a6d4ee4db6cd3510e8";
+    };
+    nativeBuildInputs = [pkgs.unzip pkgs.autoPatchelfHook];
+    buildInputs = [pkgs.stdenv.cc.cc.lib pkgs.ocl-icd];
+    sourceRoot = ".";
+    unpackPhase = ''
+      runHook preUnpack
+      unzip -q "$src"
+      runHook postUnpack
+    '';
+    installPhase = ''
+      runHook preInstall
+      mkdir -p "$out/lib/vapoursynth"
+      find . -type f \( -name 'libsvpflow1_vs.so' -o -name 'libsvpflow2_vs.so' \) -exec cp {} "$out/lib/vapoursynth/" \;
+      test -f "$out/lib/vapoursynth/libsvpflow1_vs.so"
+      test -f "$out/lib/vapoursynth/libsvpflow2_vs.so"
+      runHook postInstall
+    '';
+  };
+
+  vapoursynthWithPlugins = pkgs.vapoursynth.withPlugins [
+    pkgs.vapoursynth-mvtools
+    openSvpflow
+  ];
 
   mpvWithVapourSynth = pkgs.mpv.override {
     mpv-unwrapped = pkgs.mpv-unwrapped.override {
@@ -14,11 +43,31 @@
       "--prefix"
       "LD_LIBRARY_PATH"
       ":"
-      "${vapoursynthWithPlugins}/lib"
+      "${vapoursynthWithPlugins}/lib:/run/opengl-driver/lib:${lib.makeLibraryPath [
+        pkgs.ocl-icd
+        # OpenCL ICDs and dlopen paths need libstdc++.so.6 at runtime
+        pkgs.stdenv.cc.cc.lib
+      ]}"
       "--set"
       "VSSCRIPT_PATH"
       "${vapoursynthWithPlugins}/lib/libvapoursynth-script.so"
     ];
+  };
+
+  mpvGpuLauncher = pkgs.writeShellApplication {
+    name = "mpv";
+    runtimeInputs = [pkgs.clinfo];
+    runtimeEnv.MPV_BIN = lib.getExe mpvWithVapourSynth;
+    text = builtins.readFile ./scripts/mpv-gpu.sh;
+  };
+
+  mpvWrapped = pkgs.symlinkJoin {
+    name = "mpv-gpu-${mpvWithVapourSynth.version}";
+    paths = [mpvWithVapourSynth];
+    postBuild = ''
+      rm "$out/bin/mpv"
+      ln -s "${lib.getExe mpvGpuLauncher}" "$out/bin/mpv"
+    '';
   };
 
   /*
@@ -102,7 +151,7 @@
   netflixFont = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nix-config/home/ang3lo/.config/mpv/fonts/NetflixSans-Medium.otf";
 in {
   home.packages = [
-    mpvWithVapourSynth
+    mpvWrapped
     pkgs.mpv-handler
     vapoursynthWithPlugins
     pkgs.python3Packages.vapoursynth

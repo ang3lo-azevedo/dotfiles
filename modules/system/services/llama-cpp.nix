@@ -12,7 +12,7 @@
   # Qwen4 35B-A3B is a Mixture of Experts with ~3B parameters active per token, so
   # it stays fast with part of it outside the 16 GB eGPU. The Heretic v3 builds
   # refuse ~1% of prompts and leave the routed experts and MTP head untouched.
-  # Both share a Q8_0 per-layer embedding table instead of the shipped IQ4_NL one:
+  # It uses a Q8_0 per-layer embedding table instead of the shipped IQ4_NL one:
   # it is memory-mapped and only a few rows are read per token, so the bigger
   # table costs disk space and nothing else.
   bigModel = "qwen4-35b-a3b"; # docked default
@@ -36,12 +36,13 @@
 
   reconcile = pkgs.writeShellApplication {
     name = "llm-reconcile";
-    runtimeInputs = [pkgs.systemd pkgs.util-linux pkgs.coreutils];
+    runtimeInputs = [pkgs.systemd pkgs.util-linux pkgs.coreutils pkgs.curl];
     runtimeEnv = {
       EGPU_DEVICE = egpuDevice;
       BIG_MODEL = bigModel;
       SMALL_MODEL = smallModel;
       DEFAULT_ENV_FILE = defaultEnvFile;
+      WEBUI_HEALTH_URL = "http://127.0.0.1:8080/health";
       EXT_UUID = extUuid;
       EXT_ROOT = extRoot;
       EXT_STORE = extStore;
@@ -142,7 +143,8 @@ in {
   fileSystems.${extRoot} = {
     device = "/dev/disk/by-uuid/${extUuid}";
     fsType = "ext4";
-    options = ["nofail" "noauto" "x-systemd.device-timeout=5s"];
+    # x-gvfs-show keeps /mnt mounts visible in Nautilus
+    options = ["nofail" "noauto" "x-systemd.device-timeout=5s" "x-gvfs-show" "x-gvfs-name=External"];
   };
 
   services = {
@@ -167,26 +169,12 @@ in {
               # Long prompts copy the CPU-side experts over Thunderbolt once per
               # batch, so 2048-token batches read a 14k prompt ~2x faster
               "--batch-size 2048 --ubatch-size 2048"
-              # Two drafted tokens beat three here: prose accepts fewer of them
-              "--spec-type draft-mtp --spec-draft-n-max 2"
-              qwen4Sampling
-            ];
-          };
-          # GSQ-RCO quant: better code perplexity (3.62 vs 3.67) and it fits the
-          # GPU whole, so agents re-read long contexts at ~1300 tok/s and CPU load
-          # from other apps does not slow it down
-          qwen4-35b-a3b-coder = mkModel {
-            name = "Qwen4 35B-A3B Coder build (abliterated)";
-            file = "Qwen4-35B-A3B-Uncensored-Heretic-v3-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf";
-            # 64k is the most that fits the GPU whole. 96k spills experts to the
-            # CPU: code generation drops from 102 to 75 tok/s and prompt reading
-            # from 1269 to 720 tok/s.
-            ctx = 98304;
-            flags = lib.concatStringsSep " " [
-              # 2048-token micro-batches reserve enough VRAM that --fit pushes
-              # layers to the CPU once the MTP context is added
-              "--batch-size 2048 --ubatch-size 512"
-              "--spec-type draft-mtp"
+              # Two drafted tokens beat three here: prose accepts fewer of them.
+              # Keep the draft context's physical batch smaller to spare VRAM beside
+              # compositor buffers on the eGPU and shrink draft prefill submissions.
+              "--spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-n-ubatch 512"
+              # Keep the vision projector on CPU so it does not evict experts or KV from VRAM
+              "--mmproj ${activeDir}/mmproj-Qwen4-35B-A3B-BF16.gguf --no-mmproj-offload"
               qwen4Sampling
             ];
           };
@@ -253,6 +241,10 @@ in {
         WEB_FETCH_MAX_CONTENT_LENGTH = "12000";
         # no timeout by default, so one dead site can hold an answer for minutes
         WEB_LOADER_TIMEOUT = "10";
+        # Summarize older turns before hitting --ctx-size (131072) and reuse the
+        # loaded model (unset MODEL) so VRAM is not evicted
+        ENABLE_CONTEXT_COMPACTION = "True";
+        CONTEXT_COMPACTION_TOKEN_THRESHOLD = "72000";
         # pyodide runs the model's Python as WebAssembly in the browser, never on the host
         ENABLE_CODE_INTERPRETER = "True";
         CODE_INTERPRETER_ENGINE = "pyodide";
@@ -274,6 +266,11 @@ in {
             "notifications"
             "user_input"
           ] (_: false);
+        };
+        # open-webui 0.13.4 strips DEFAULT_MODEL_PARAMS.system in apply_params_to_form_data.
+        # DEFAULT_INTERFACE_SETTINGS feeds the UI's system message directly.
+        DEFAULT_INTERFACE_SETTINGS = builtins.toJSON {
+          system = builtins.readFile ./llama-cpp/system-prompt.txt;
         };
       };
     };

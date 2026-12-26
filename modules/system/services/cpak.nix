@@ -3,8 +3,8 @@
   pkgs,
   ...
 }: let
-  version = "2.14.18";
-  vendorHash = "sha256-lxRSKn7Edlw/lyHDJhkSMdSZsUxqwXIW8jwa/CIqWgM=";
+  version = "2.14.22";
+  vendorHash = "sha256-dserGIz81E6YGznhkJ0CUVdnMh/1T3HEM1KvlmVvK5s=";
   cpakPackage = pkgs.buildGoModule {
     pname = "cpak";
     inherit version vendorHash;

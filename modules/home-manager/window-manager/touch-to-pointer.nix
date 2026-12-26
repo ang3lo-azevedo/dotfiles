@@ -5,11 +5,10 @@
 }: let
   pyEnv = pkgs.python3.withPackages (ps: [ps.evdev]);
 
-  # Zed and other GPUI/Wayland apps never bind wl_touch, so the compositor drops
-  # every tap. While a listed app is focused this reads the touchscreen and gives
-  # it phone-style touch: a tap clicks, a one-finger drag scrolls, and selecting
-  # text needs a long-press first and then a drag. Two fingers also scroll.
-  # Touch-native apps are untouched because emulation stays off for them.
+  # Emulates phone-style touch (tap, one-finger drag-scroll, long-press select,
+  # two-finger scroll) for any focused window not listed in TOUCH_NATIVE_APPS.
+  # Wayland never exposes whether a client binds wl_touch, so this opts out
+  # known touch-native apps instead of trying to detect support at runtime.
   starter = pkgs.writeShellApplication {
     name = "touch-to-pointer";
     runtimeInputs = [pyEnv pkgs.niri pkgs.gnugrep pkgs.coreutils];
@@ -25,8 +24,10 @@ in {
     };
 
     Service = {
-      # Comma-separated app-ids that lack touch support, so taps become clicks there
-      Environment = ["TOUCH_EMU_APPS=dev.zed.Zed"];
+      # Comma-separated app-ids with native wl_touch support, skipped to avoid double events
+      Environment = [
+        "TOUCH_NATIVE_APPS=zen,zen-beta,zen-twilight,firefox,org.mozilla.firefox,chromium,chromium-browser,google-chrome,helium,net.imput.helium,org.gnome.Nautilus,com.github.xournalpp.xournalpp,org.gnome.World.Secrets"
+      ];
       ExecStart = lib.getExe starter;
       Restart = "always";
       RestartSec = "3";

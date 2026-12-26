@@ -1,6 +1,7 @@
 {...}: {
   imports = [
     ./audio.nix
+    ./card-reader-fix.nix
     ./display-brightness.nix
     ./egpu-disconnect.nix
     ./egpu-mouse-fix.nix

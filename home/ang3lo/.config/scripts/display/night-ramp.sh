@@ -18,6 +18,7 @@ RUNTIME="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 # Kept per screen so one plugged in after the ramp started is dimmed too.
 # Screens remember their brightness across a reboot, so this bookkeeping must survive one too
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/night-ramp-brightness"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/monitor-brightness"
 # Also read by wlsunset-auto (wlsunset.nix)
 DISABLED="${XDG_STATE_HOME:-$HOME/.local/state}/night-ramp-disabled"
 
@@ -110,7 +111,21 @@ done <"$STATE" 2>/dev/null
 while IFS=$'\t' read -r output id; do
 	[ -n "${id// /}" ] || id=$output
 	steps=${applied[$id]:-0}
-	[ "$steps" -ne "$target" ] || continue
+	if [ "$steps" -eq "$target" ]; then
+		# The G27C4 drops DDC brightness after a power loss or GPU reset while still recorded at night depth
+		if [ "$target" -eq "$STEPS" ] && [[ $id == *"MSI G27C4 E2"* ]]; then
+			saved=$(cat "$RUNTIME/monitor-brightness-$output" 2>/dev/null)
+			[ -n "$saved" ] || saved=$(cat "$STATE_DIR/$output" 2>/dev/null)
+			if [[ $saved =~ ^[0-9]+$ ]] && flock -n "$RUNTIME/monitor-brightness-$output.lock" true 2>/dev/null; then
+				current=$("$SCRIPTS/monitor-brightness.sh" get "$output")
+				if [[ $current =~ ^[0-9]+$ ]] && [ "$current" -gt "$saved" ]; then
+					"$SCRIPTS/monitor-brightness.sh" set "$saved" "$output"
+					log "$output: reset detected ($current to $saved)"
+				fi
+			fi
+		fi
+		continue
+	fi
 	# Empty when the screen does not answer, it is retried on the next run
 	current=$("$SCRIPTS/monitor-brightness.sh" get "$output")
 	if [ -z "$current" ]; then

@@ -19,12 +19,12 @@ _: prev: let
       '';
       meta = {};
     };
-  rayburstConnect = mkXpi {
-    guid = "rayburst-connect@aninsomniacy.dev";
-    pname = "rayburst-connect";
-    version = "2.2.1";
-    url = "https://addons.mozilla.org/firefox/downloads/file/5270225/rayburst_connect-2.2.1.xpi";
-    sha256 = "sha256-S4cWZS7NXO/UduFr7vc8O2057sUW5YzAVpWdSSksh14=";
+  misterDownloadManager = mkXpi {
+    guid = "integration@misterdownloadmanager.com";
+    pname = "mister-download-manager";
+    version = "0.6.1";
+    url = "https://addons.mozilla.org/firefox/downloads/file/5435401/mister_download_manager-0.6.1.xpi";
+    sha256 = "f1ebe95c71f0cc5936a8bfea60b430bc14c226dbbec3f690b6469b5c04603042";
   };
 in {
   firefoxAddons =
@@ -44,8 +44,7 @@ in {
         url = "https://addons.mozilla.org/firefox/downloads/file/4887810/wappalyzer-6.12.4.xpi";
         sha256 = "1yppiiw539d5k4wcgkw9rnxhdpqnp0z2x9wkrrqky5dwylkam60i";
       };
-      rayburst-connect = rayburstConnect;
-      motrix-next-extension = rayburstConnect;
+      mister-download-manager = misterDownloadManager;
       libredirect = mkXpi {
         guid = "7esoorv3@alefvanoon.anonaddy.me";
         pname = "libredirect";

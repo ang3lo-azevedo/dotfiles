@@ -3,7 +3,7 @@
     Host eu.nixbuild.net
       PubkeyAcceptedKeyTypes ssh-ed25519
       ServerAliveInterval 15
-      ServerAliveCountMax 3
+      ServerAliveCountMax 12
       ConnectTimeout 10
       TCPKeepAlive yes
       IdentityFile ${config.age.secrets.nixbuild_key.path}
@@ -29,9 +29,8 @@
         hostName = "eu.nixbuild.net";
         system = "x86_64-linux";
         # Each build gets its own remote VM, so this only caps how many run at once.
-        # With every slot busy Nix builds locally instead, and a crate-per-derivation
-        # Rust package can fill 16 and push a big build onto the 4-core laptop.
-        maxJobs = 64;
+        # Kept at 16 so flaky Wi-Fi does not have to juggle 64 SSH log streams.
+        maxJobs = 16;
         speedFactor = 1;
         supportedFeatures = [
           "benchmark"

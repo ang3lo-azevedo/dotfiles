@@ -23,6 +23,8 @@ lib.mkMerge [
       "pci=realloc=on"
       # frees a perf counter per core
       "nmi_watchdog=0"
+      # long Vulkan compute work trips the default 2s ring watchdog, while GFX, SDMA and Video stay at default
+      "amdgpu.lockup_timeout=0,60000,0,0"
     ];
 
     /*
