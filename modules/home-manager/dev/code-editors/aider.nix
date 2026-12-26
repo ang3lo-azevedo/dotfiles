@@ -1,8 +1,7 @@
 {pkgs, ...}: let
-  coder = "qwen4-35b-a3b-coder";
   general = "qwen4-35b-a3b";
   # litellm's openai/ prefix talks to any OpenAI-compatible server
-  model = "openai/${coder}";
+  model = "openai/${general}";
   # aider only knows the context window of models in litellm's own list
   # max_input_tokens is llama-swap's --ctx-size
   metadata = max_input_tokens: {
@@ -22,11 +21,14 @@ in {
     packages = [pkgs.aider-chat];
 
     file = {
+      ".config/aider/AGENTS.md".source = ./agent-style.md;
+
       ".aider.conf.yml".text = ''
         model: ${model}
         # local llama-swap, which ignores the key but litellm requires one
         openai-api-base: http://127.0.0.1:8081/v1
         openai-api-key: local
+        read: ~/.config/aider/AGENTS.md
         # commits are made by hand, with no tool attribution
         auto-commits: false
         attribute-author: false
@@ -41,10 +43,8 @@ in {
         check-update: false
       '';
 
-      # the second entry applies with --model openai/qwen4-35b-a3b
       ".aider.model.metadata.json".text = builtins.toJSON {
-        ${model} = metadata 98304;
-        "openai/${general}" = metadata 131072;
+        ${model} = metadata 131072;
       };
     };
   };

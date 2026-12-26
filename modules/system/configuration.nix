@@ -33,7 +33,11 @@
     config = {
       allowUnfree = true;
       doCheckByDefault = false;
-      problems.handlers."gtk+".broken = "warn";
+      problems.handlers = {
+        "gtk+".broken = "warn";
+        # FIXME: drop once sphinx or python312 users (binaryninja-personal, ist-fenix-auto-enroller) update
+        sphinx.unsupportedPython = "warn";
+      };
     };
   };
 

@@ -13,6 +13,14 @@
       definedAliases = ["@sx"];
     };
 
+    # fallback for when the server is down, port from modules/system/services/searxng.nix
+    searxnglocal = {
+      name = "SearXNG (local)";
+      urls = [{template = "http://127.0.0.1:29483/search?q={searchTerms}";}];
+      icon = "http://127.0.0.1:29483/favicon.ico";
+      definedAliases = ["@sl"];
+    };
+
     mynixos = {
       name = "My NixOS";
       urls = [
@@ -31,13 +39,11 @@
       definedAliases = ["@nx"]; # must start with "@"
     };
 
-    # AI Studio ignores the query (prompt-prefill is only a standing feature request),
-    # but Zen drops any engine whose template lacks {searchTerms}, so pass it as a
-    # prompt param that AI Studio discards today and may honour later
-    googleaistudio = {
-      name = "Google AI Studio";
-      urls = [{template = "https://aistudio.google.com/prompts/new_chat?prompt={searchTerms}";}];
-      icon = "https://aistudio.google.com/favicon.ico";
+    # Zen drops any engine whose template lacks {searchTerms}
+    gemini = {
+      name = "Gemini";
+      urls = [{template = "https://gemini.google.com/app?q={searchTerms}";}];
+      icon = "https://gemini.google.com/favicon.ico";
       updateInterval = 24 * 60 * 60 * 1000;
       definedAliases = ["@g-ai"];
     };

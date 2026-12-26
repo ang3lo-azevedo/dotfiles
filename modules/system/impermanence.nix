@@ -63,13 +63,25 @@
       # boltd stores Thunderbolt device authorization state
       "/var/lib/boltd"
       "/var/lib/nordvpn"
-      "/var/lib/mullvad-vpn"
+      # mullvad stores device.json, account history and settings in /etc, not /var/lib
+      "/etc/mullvad-vpn"
+      "/var/cache/mullvad-vpn"
       "/var/lib/containers"
       "/var/lib/libvirt"
       # systemd-pcrlock stores PCR policy files used to unseal the TPM at boot
       "/var/lib/pcrlock.d"
-      # DynamicUser puts dnscrypt-proxy's state here
+      # DynamicUser puts dnscrypt-proxy, open-webui and bloodhound-ce state here
       "/var/lib/private/dnscrypt-proxy"
+      "/var/lib/private/open-webui"
+      "/var/lib/private/bloodhound-ce"
+      "/var/lib/postgresql"
+      "/var/lib/neo4j"
+      # usbmuxd pairing records for trusted iOS/iPadOS devices
+      "/var/lib/lockdown"
+      "/var/lib/fwupd"
+      "/var/lib/searx-secret"
+      # undocked fallback GGUF for llama-swap
+      "/var/lib/llm-models/fallback"
     ];
     files = [
       "/etc/machine-id"

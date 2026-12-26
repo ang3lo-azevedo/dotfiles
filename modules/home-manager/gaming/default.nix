@@ -11,7 +11,7 @@
     ./steamtinkerlaunch.nix
     ./hookshot.nix
     ./lichii-shader-sync.nix
-    ./larp.nix
+    #./larp.nix
     ./pengvin.nix
     ./vr
     ./emulators

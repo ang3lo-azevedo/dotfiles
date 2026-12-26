@@ -15,6 +15,9 @@
     ./zoxide.nix
   ];
 
+  # tools installed with uv tool / pipx land here
+  home.sessionPath = ["$HOME/.local/bin"];
+
   programs.zsh = {
     enable = true;
     enableCompletion = true;

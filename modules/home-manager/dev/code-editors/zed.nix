@@ -46,6 +46,8 @@ in {
     run ${lib.getExe gemini-url} "${config.home.homeDirectory}/.config/zed/settings.json"
   '';
 
+  xdg.configFile."zed/AGENTS.md".source = ./agent-style.md;
+
   # Fonts come from the stylix zed target.
   programs.zed-editor = {
     enable = true;
@@ -183,12 +185,29 @@ in {
         antigravity-acp = {
           command = "${pkgs.google-antigravity-cli}/bin/agy";
           args = ["acp"];
+          default_config_options = {
+            model = "gemini-4-neon";
+            mode = "auto";
+          };
         };
         github-copilot-cli.type = "registry";
         opencode = {
           command = lib.getExe pkgs.opencode;
           args = ["acp"];
         };
+        # local models only, confined to the open project (see opencode.nix)
+        opencode-sandbox = {
+          command = "${config.home.profileDirectory}/bin/opencode-sandbox";
+          args = ["acp"];
+        };
+      };
+      # Zed's own search_web needs a Pro plan and the Zed provider. The port is the
+      # one in modules/system/services/searxng.nix, out of reach of standalone
+      # home-manager.
+      context_servers.searxng = {
+        command = lib.getExe pkgs.mcp-searxng;
+        args = [];
+        env.SEARXNG_URL = "http://127.0.0.1:29483";
       };
       language_models.openai_compatible.gemini-web2api.available_models = [
         (mkModel "gemini-4-neon" "Gemini 4 Neon")
@@ -218,7 +237,6 @@ in {
       language_models.openai_compatible.llama-cpp = {
         api_url = "http://127.0.0.1:8081/v1";
         available_models = [
-          (mkLocal "qwen4-35b-a3b-coder" "Qwen4 35B Coder build (abliterated)" 98304)
           (mkLocal "qwen4-35b-a3b" "Qwen4 35B (abliterated)" 131072)
           (mkLocal "minicpm5-15b-a2.5b" "MiniCPM5 15B-A2.5B (abliterated, undocked)" 131072)
         ];
@@ -226,15 +244,13 @@ in {
       agent = {
         enable_feedback = false;
 
-        # Compact at 40k tokens remaining rather than the default 90%: file-heavy
+        # Compact at 56k tokens remaining rather than the default 90%: file-heavy
         # agent turns (a reasoning reply up to 16k plus large tool outputs) can
-        # add over 24k at once, and the coder's 98k context has no room to spare.
-        # llama-server rejects an over-length request instead of truncating, and
-        # 40k keeps the summary prompt small enough that Zed does not drop its
-        # stream and return an empty summary.
+        # add over 40k at once. llama-server rejects an over-length request
+        # instead of truncating, so 56k leaves room to summarize after a large turn.
         auto_compact = {
           enabled = true;
-          threshold = -40000;
+          threshold = -56000;
         };
 
         # No prompts, except for commands that are hard to undo or leave the
@@ -255,13 +271,13 @@ in {
 
         default_model = {
           provider = "llama-cpp";
-          model = "qwen4-35b-a3b-coder";
+          model = "qwen4-35b-a3b";
         };
-        # the coder is usually already loaded, so a commit message avoids a swap.
+        # Usually already loaded when docked, so a commit message avoids a swap.
         # Undocked it is unavailable and generation fails: write the subject by hand.
         commit_message_model = {
           provider = "llama-cpp";
-          model = "qwen4-35b-a3b-coder";
+          model = "qwen4-35b-a3b";
         };
 
         dock = "right";

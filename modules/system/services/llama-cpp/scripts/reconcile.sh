@@ -10,10 +10,11 @@ for d in /sys/class/drm/card*/device/device; do
 	fi
 done
 
+webui_changed=0
 if [ "$egpu" -eq 1 ]; then line="DEFAULT_MODELS=$BIG_MODEL"; else line="DEFAULT_MODELS=$SMALL_MODEL"; fi
 if [ "$(cat "$DEFAULT_ENV_FILE" 2>/dev/null || true)" != "$line" ]; then
 	printf '%s\n' "$line" >"$DEFAULT_ENV_FILE"
-	systemctl try-restart --no-block open-webui.service || true
+	webui_changed=1
 fi
 
 mkdir -p "$ACTIVE_DIR" "$FALLBACK_DIR"
@@ -44,4 +45,20 @@ fi
 # attached (games live on it too)
 if [ ! -e "/dev/disk/by-uuid/$EXT_UUID" ] && mountpoint -q "$EXT_ROOT"; then
 	umount "$EXT_ROOT" 2>/dev/null || umount -l "$EXT_ROOT" 2>/dev/null || true
+fi
+
+if [ "$webui_changed" -eq 1 ] && systemctl is-active --quiet open-webui.service; then
+	# Wait for /health so a hotplug during startup cannot kill an Alembic migration
+	ready=0
+	for _ in $(seq 1 60); do
+		systemctl is-active --quiet open-webui.service || break
+		if curl -sf --max-time 1 "$WEBUI_HEALTH_URL" >/dev/null; then
+			ready=1
+			break
+		fi
+		sleep 1
+	done
+	if [ "$ready" -eq 1 ]; then
+		systemctl try-restart --no-block open-webui.service || true
+	fi
 fi

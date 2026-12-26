@@ -29,7 +29,7 @@ in {
     cat = "bat";
     grep = "rg";
     code = "$EDITOR";
-    btop = "WIDTH=$(niri msg -j focused-window | jq -r '.layout.window_size[0]'); niri msg action set-column-width 33%; command btop; niri msg action set-column-width $WIDTH";
+    btop = "WIDTH=$(niri msg -j focused-window 2>/dev/null | jq -r '.layout.window_size[0] // empty'); if [ -n \"$WIDTH\" ]; then niri msg action set-column-width 50%; command btop; niri msg action set-column-width \"$WIDTH\"; else command btop; fi";
     chainsaw-hunt = "chainsaw hunt --mapping ${pkgs.chainsaw-rules}/share/chainsaw/mappings/sigma-event-logs-all.yml --sigma ${pkgs.chainsaw-rules}/share/chainsaw/sigma/rules";
     blackarch = "distrobox enter blackarch";
     kali = "distrobox enter kali";

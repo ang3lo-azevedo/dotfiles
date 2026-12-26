@@ -167,7 +167,8 @@
     };
 
     nixcord = {
-      url = "github:4evy/nixcord";
+      # FIXME: drop once 4evy/nixcord updates external-launcher.patch for sunbird 2026-12-26
+      url = "github:4evy/nixcord/7b3f325469b8e8385546fdc6a3d4d7d43b101dea";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -340,7 +341,11 @@
         "ventoy-1.1.18"
         "sidequest-1.4.2"
       ];
-      problems.handlers."gtk+".broken = "warn";
+      problems.handlers = {
+        "gtk+".broken = "warn";
+        # FIXME: drop once sphinx or python312 users (binaryninja-personal, ist-fenix-auto-enroller) update
+        sphinx.unsupportedPython = "warn";
+      };
     };
 
     sharedOverlays = [
