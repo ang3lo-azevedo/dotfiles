@@ -60,7 +60,7 @@
 
 ## Memory Forensics ([memory/](./memory/))
 
-See the [memory forensics guide](./memory/README.md) for capturing memory, symbols, the vol-rs fallback, BitLocker key recovery, and LSASS credential extraction.
+See the [memory forensics guide](./memory/README.md) for capturing memory, symbols, the vol-rs fallback, BitLocker key recovery, and LSASS credential extraction. `vol-analyze`, `vol`, `vol-rs` and Volatility 3 can also be [installed without Nix](./memory/README.md#installing-without-nix).
 
 ### [vol-analyze](./memory/volatility-toolkit.nix)
 **What it is:** Automated triage that runs 49 Volatility plugins on Windows dumps (31 on Linux), dumps files, extracts IOC strings, scans for BitLocker keys, and pulls credentials from LSASS with pypykatz.

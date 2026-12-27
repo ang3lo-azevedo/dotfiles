@@ -20,6 +20,34 @@ Tools for analyzing RAM dumps (`.raw`, `.mem`, `.vmem`, `.dmp`, `.lime`).
 
 Use `vol` by default. It accepts short plugin names (`vol -f dump windows.pslist`), runs vol-rs when it can, and otherwise runs Volatility 3, including for plugins vol-rs is known to get wrong. Its output only appears once the plugin finishes, so a failed vol-rs attempt never mixes with the retry. Use `vol-rs` or `volatility`/`vol3` to run one tool directly.
 
+## Installing without Nix
+
+[install.sh](../../../../../pkgs/ang3lo-nur/pkgs/volatility-toolkit/install.sh) sets up the same `vol`, `vol-analyze`, `vol-rs`, `volatility`/`vol3` and `volshell` on any Linux distribution or macOS:
+
+```bash
+git clone https://github.com/ang3lo-azevedo/nur-packages
+./nur-packages/pkgs/volatility-toolkit/install.sh
+```
+
+It needs bash 4 or newer, `git`, `curl`, `patch`, `strings` (binutils) and Python 3 with `venv`. On Debian or Ubuntu:
+
+```bash
+sudo apt install git curl patch binutils python3-venv
+```
+
+It does not need root or a compiler. Commands go to `~/.local/bin` and everything else to `~/.local/share/volatility-toolkit`, with Volatility 3 in its own virtual environment. It stops if one of those commands already exists there and came from somewhere else.
+
+| Setting | Effect |
+|---|---|
+| `PREFIX=/opt/vol` | Install there instead of `~/.local` |
+| `PYTHON=python3.13` | Use another Python, for example when `yara-python` or `capstone` has no build for yours |
+| `VOL3_VERSION=2.28.2` | Install another Volatility 3 release (the default is the one the patches were tested with) |
+| `--uninstall` | Remove everything it installed. Downloaded symbols stay |
+
+To update, run `git pull` in the clone and then the script again. It reads the versions from the same `_sources/generated.json` as the Nix packages and applies the same patches, so both give the same results. The exception is Volatility 3 itself: Nix takes it from nixpkgs, the script from PyPI.
+
+Tested on Debian 13 (x86_64). The arm64 and macOS paths are there but untested. The other tools in the table above (`vol2`, `avml`, `dwarf2json`, `memprocfs`, `bulk_extractor`, `evolve`) are not included.
+
 ## vol-analyze
 
 ```bash
@@ -40,7 +68,7 @@ vol-analyze memory.raw --os windows --deep --timeline      # slow, most thorough
 | `--no-bitlocker` | Skip the BitLocker key scan (Windows) |
 | `--no-credentials` | Skip the pypykatz LSASS credential scan (Windows) |
 | `--deep` | Also run `windows.ptemalfind`, `windows.imgmalfind` and `windows.mftscan` (MFT records and alternate data streams) (Windows, slow) |
-| `--timeline` | Also run `timeliner.Timeliner` under Volatility 3: a super-timeline across all plugins that support it, in `timeliner.txt`, plus a bodyfile in `timeline/volatility.body`. Turn it into a CSV with `mactime -b timeline/volatility.body -d > timeline.csv` (slow, about 2 minutes on a 1 GB dump) |
+| `--timeline` | Also run `timeliner.Timeliner`: a super-timeline across all plugins that support it, in `timeliner.txt`, plus a bodyfile in `timeline/volatility.body`. Turn it into a CSV with `mactime -b timeline/volatility.body -d > timeline.csv` (slow, about 2 minutes on a 1 GB dump) |
 | `--json` | Also write `analysis_summary.json`: per-plugin status and line counts, plus `bitlocker` (`status`: `found`/`none`/`error`/`skipped`, `candidates`) and `credentials` (`status`: `found`/`none`/`not_resident`/`error`/`skipped`, `entries`) |
 
 Besides the upstream lists, it also runs these on Windows:
@@ -83,13 +111,13 @@ Output, all in the output directory:
 
 ### How it runs plugins
 
-The upstream script expects Volatility 3. Here it is pointed at a shim ([vol-shim.sh](../../../../../pkgs/ang3lo-nur/pkgs/volatility-toolkit/vol-shim.sh)), which is also installed as `vol`. It:
+The upstream script expects Volatility 3. Here it is pointed at a shim ([vol-shim.sh](../../../../../pkgs/ang3lo-nur/pkgs/volatility-toolkit/scripts/vol-shim.sh)), which is also installed as `vol`. It:
 
 1. Expands short plugin names (`windows.pslist`) to full ones (`windows.pslist.PsList`), which the rules below are matched against.
 2. Runs the plugin with **vol-rs** first, because it is much faster.
-3. If vol-rs fails, reruns the same command with **Volatility 3** and prints `[vol-rs failed, retrying with Volatility 3] <error>` to stderr (the plugin's `.err` file in `vol-analyze`). It uses your `volatility` if installed, otherwise a bundled copy.
+3. If vol-rs fails, reruns the same command with **Volatility 3** and prints `[vol-rs failed, retrying with Volatility 3] <error>` to stderr (the plugin's `.err` file in `vol-analyze`). It uses your `volatility` if installed, otherwise a bundled copy. Without Nix it always uses the copy `install.sh` made.
 4. Sends plugins vol-rs does not have (BitLocker, pypykatz, the `--deep` plugins) straight to Volatility 3, since vol-rs cannot load Python plugins.
-5. Also sends `timeliner` and every `mac.*` plugin straight to Volatility 3. vol-rs's `timeliner` output differs from Volatility 3's but exits successfully, so step 3 would never catch it, and its macOS plugins are untested (see [Known limitations](#known-limitations)).
+5. Also sends every `mac.*` plugin straight to Volatility 3, since vol-rs's macOS plugins are untested (see [Known limitations](#known-limitations)).
 
 So a plugin only fails if **both** tools fail on it.
 
@@ -242,7 +270,8 @@ The forensicxlab, kevthehermit and fox-it plugins were written for Volatility 3 
 | pypykatz plugin package | [pkgs/ang3lo-nur/pkgs/volatility3-pypykatz/](../../../../../pkgs/ang3lo-nur/pkgs/volatility3-pypykatz/) |
 | Other plugin packages, with their port patches | `pkgs/ang3lo-nur/pkgs/volatility3-{fblock,forensicxlab,kevthehermit,openssh-sessionkeys}/` |
 | Combined plugin folder | [pkgs/ang3lo-nur/pkgs/volatility3-plugins/](../../../../../pkgs/ang3lo-nur/pkgs/volatility3-plugins/) |
-| Source pins | `pkgs/ang3lo-nur/nvfetcher.toml` |
+| Installer for systems without Nix | [pkgs/ang3lo-nur/pkgs/volatility-toolkit/install.sh](../../../../../pkgs/ang3lo-nur/pkgs/volatility-toolkit/install.sh) |
+| Source pins, vol-rs included | `pkgs/ang3lo-nur/nvfetcher.toml` |
 
 Patches to the upstream script, in the order applied:
 
@@ -256,7 +285,7 @@ Patches to the upstream script, in the order applied:
 | `timeline-keepass.patch` | The KeePass step, the timeline step with bodyfile, the macOS plugins |
 | `symbol-fetch.patch` | The serial symbol fetch, the 300 s detection timeout |
 
-Plus fixes in `postPatch`:
+Plus these fixes in [fix-upstream.sh](../../../../../pkgs/ang3lo-nur/pkgs/volatility-toolkit/scripts/fix-upstream.sh):
 - `(( i++ ))` aborting under `set -e` when `i=0`
 - Color codes printed as literal `\033[...]` text
 - Help text naming the script `.vol-analyze-wrapped` (the `wrapProgram` wrapper) instead of `vol-analyze`
