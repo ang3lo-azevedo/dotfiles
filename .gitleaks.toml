@@ -24,11 +24,6 @@ regex = '''(?im)^[ \t]*(?:-[ \t]*)?["']?[A-Z0-9_]*(?:API_?KEY|SECRET|PASSWORD|TO
 secretGroup = 1
 
 [[rules]]
-id = "iptv-url-credentials"
-description = "IPTV URL with credentials"
-regex = '''(?i)https?://[^\s"']+[?&]username=[^&\s"'{}<]+&(?:amp;)?password=[^&\s"'{}<]+'''
-
-[[rules]]
 id = "url-basic-auth"
 description = "Credentials in a URL"
 regex = '''(?i)\b[a-z][a-z0-9+.-]{2,12}://[^\s:/@"'<>{}$]+:([^\s/@"'<>{}$]{6,})@[a-z0-9.-]+'''
