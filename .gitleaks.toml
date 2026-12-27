@@ -1,0 +1,16 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "env-secret"
+description = "Filled-in secret in a .env file"
+path = '''(^|/)[^/]*\.env$'''
+regex = '''(?im)^[A-Z0-9_]*(?:KEY|SECRET|PASSWORD|TOKEN|DATABASE_URL)[ \t]*=[ \t]*["']?([^\s"'#{}]{6,})'''
+secretGroup = 1
+
+[[rules]]
+id = "long-hardcoded-token"
+description = "Long hardcoded token"
+path = '''\.(py|js|ts|sh)(\.bk|\.bak)?$'''
+regex = '''(?i)["']?token["']?\s*[:=]\s*["']([A-Za-z0-9_=.%+/-]{100,})["']'''
+secretGroup = 1

@@ -9,3 +9,15 @@
 # Agent skills, linked from the private submodule
 /.agents/
 /.claude/
+
+# Secrets and backups
+.env
+.env.*
+*.env
+!.env.example
+*.pem
+*.key
+*.db
+*.bk
+*.bak
+portainer-backup_*/

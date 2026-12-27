@@ -469,6 +469,7 @@
           statix.enable = true;
           shellcheck.enable = true;
           shfmt.enable = true;
+          gitleaks.enable = true;
         };
       };
     };

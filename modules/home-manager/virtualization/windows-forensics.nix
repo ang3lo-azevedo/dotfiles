@@ -24,7 +24,7 @@
 
   # Setup key Microsoft publishes for Enterprise LTSC volume installs. quickget's
   # answer file carries the Pro one, which setup rejects for this image.
-  ltscSetupKey = "M7XTQ-FN8P6-TTKYV-9D4CC-J462D";
+  ltscSetupKey = "M7XTQ-FN8P6-TTKYV-9D4CC-J462D"; # gitleaks:allow
 
   spiceWebdavd = pkgs.fetchurl {
     url = "https://www.spice-space.org/download/windows/spice-webdavd/spice-webdavd-x64-2.4.msi";
