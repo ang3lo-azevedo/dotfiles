@@ -12,7 +12,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: true
           token: ${{ secrets.PAT_TOKEN }}
 
       - uses: nixbuild/nix-quick-install-action@v35

@@ -7,7 +7,7 @@
 
 My personal Linux system configurations for **NixOS** with **CachyOS kernel optimizations** and **Niri** as the window manager, managed declaratively via Flakes.
 
-![Screenshot](https://github.com/user-attachments/assets/24e14210-c63b-46bb-9914-14aa1345392f)
+![Screenshot](.github/screenshot.png)
 
 ## Overview
 
