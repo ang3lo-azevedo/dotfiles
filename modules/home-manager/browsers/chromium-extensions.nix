@@ -23,25 +23,27 @@
     "mifafbjbnhpmhfkpeepbkbkjdlldenlm" = [./extensions/patches/twp-no-options-tab.patch];
   };
 
-  chromeExtDrvs = builtins.map (ext:
-    unpackCrx {
-      inherit (ext) id hash;
-      patches = patchesById.${ext.id} or [];
-    })
-  validChromeExts;
+  chromeExtDrvs =
+    builtins.map (ext:
+      unpackCrx {
+        inherit (ext) id hash;
+        patches = patchesById.${ext.id} or [];
+      })
+    validChromeExts;
 
-  customExtDrvs = builtins.map (e: let
-    drv = unpackUrl {
-      name = "ext-${e.chromeId}";
-      url = e.chromiumUrl;
-      hash = e.chromiumHash;
-      patches = patchesById.${e.chromeId} or [];
-    };
-  in
-    if e.chromiumSubfolder != null
-    then "${drv}/${e.chromiumSubfolder}"
-    else "${drv}")
-  customExts;
+  customExtDrvs =
+    builtins.map (e: let
+      drv = unpackUrl {
+        name = "ext-${e.chromeId}";
+        url = e.chromiumUrl;
+        hash = e.chromiumHash;
+        patches = patchesById.${e.chromeId} or [];
+      };
+    in
+      if e.chromiumSubfolder != null
+      then "${drv}/${e.chromiumSubfolder}"
+      else "${drv}")
+    customExts;
 
   allExtensions = [stylixTheme] ++ chromeExtDrvs ++ customExtDrvs;
 in "--load-extension=${builtins.concatStringsSep "," allExtensions}"

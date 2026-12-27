@@ -1,4 +1,6 @@
-{pkgs ? import <nixpkgs> {config.allowUnfree = true;}}: let
+{
+  pkgs ? import <nixpkgs> {config.allowUnfree = true;},
+}: let
   fhsEnv = pkgs.buildFHSEnv {
     name = "android-build-env";
 

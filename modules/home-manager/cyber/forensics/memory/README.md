@@ -22,7 +22,7 @@ Use `vol` by default. It accepts short plugin names (`vol -f dump windows.pslist
 
 ## Installing without Nix
 
-[install.sh](../../../../../pkgs/ang3lo-nur/pkgs/volatility-toolkit/install.sh) sets up the same `vol`, `vol-analyze`, `vol-rs`, `volatility`/`vol3` and `volshell` on any Linux distribution or macOS:
+[install.sh](https://github.com/ang3lo-azevedo/nur-packages/blob/main/pkgs/volatility-toolkit/install.sh) sets up the same `vol`, `vol-analyze`, `vol-rs`, `volatility`/`vol3` and `volshell` on any Linux distribution or macOS:
 
 ```bash
 git clone https://github.com/ang3lo-azevedo/nur-packages
@@ -111,7 +111,7 @@ Output, all in the output directory:
 
 ### How it runs plugins
 
-The upstream script expects Volatility 3. Here it is pointed at a shim ([vol-shim.sh](../../../../../pkgs/ang3lo-nur/pkgs/volatility-toolkit/scripts/vol-shim.sh)), which is also installed as `vol`. It:
+The upstream script expects Volatility 3. Here it is pointed at a shim ([vol-shim.sh](https://github.com/ang3lo-azevedo/nur-packages/blob/main/pkgs/volatility-toolkit/scripts/vol-shim.sh)), which is also installed as `vol`. It:
 
 1. Expands short plugin names (`windows.pslist`) to full ones (`windows.pslist.PsList`), which the rules below are matched against.
 2. Runs the plugin with **vol-rs** first, because it is much faster.
@@ -131,7 +131,7 @@ Plugins need a symbol file (ISF) for the exact kernel build in the dump.
 
 **vol-rs** downloads Windows symbols too: it fetches the kernel's PDB from the Microsoft symbol server and converts it, which takes about 4 s for a Windows 10 kernel (the PDB is kept in `~/.cache/volatility3/vol-rs`). It does not download Linux or macOS symbols.
 
-Both tools share `~/.local/share/volatility3/symbols`: the [vol-rs package](../../../../../pkgs/ang3lo-nur/pkgs/vol-rs/default.nix) puts it in `VOLRS_SYMBOL_PATH`, so vol-rs writes the Windows symbols it builds there (as `windows/<pdb>/<GUID>-<AGE>.json`, the layout Volatility 3 uses) and reads what Volatility 3 downloaded. So a Windows build is fetched once, by whichever tool sees it first, and Linux symbols fetched by Volatility 3 (the first plugin falls back to it) are used by vol-rs from then on. Do not pass Volatility 3 an extra `-s` directory to share symbols: it then downloads the PDB again into that directory even when its own already has the file.
+Both tools share `~/.local/share/volatility3/symbols`: the [vol-rs package](https://github.com/ang3lo-azevedo/nur-packages/blob/main/pkgs/vol-rs/default.nix) puts it in `VOLRS_SYMBOL_PATH`, so vol-rs writes the Windows symbols it builds there (as `windows/<pdb>/<GUID>-<AGE>.json`, the layout Volatility 3 uses) and reads what Volatility 3 downloaded. So a Windows build is fetched once, by whichever tool sees it first, and Linux symbols fetched by Volatility 3 (the first plugin falls back to it) are used by vol-rs from then on. Do not pass Volatility 3 an extra `-s` directory to share symbols: it then downloads the PDB again into that directory even when its own already has the file.
 
 `vol-analyze` fetches the symbols with one serial run before starting plugins in parallel (also reported in volatility3#2042). Volatility 3 writes a downloaded symbol file in place while the download runs, so parallel plugins would otherwise read a half-written file or find the symbol cache locked. In a test from an empty home directory without that step, 4 plugins failed and 12 downloaded the same files at once. For the same reason, OS auto-detection gives each probe 300 s (`VOL_DETECT_TIMEOUT`) instead of upstream's 60 s: the first probe may be downloading symbols, and killing it breaks the cache (see below).
 
@@ -238,7 +238,7 @@ The plugin needs the `pypykatz` Python library installed in Volatility 3's own e
 
 ## Third-party plugins
 
-All of these are merged into one plugin folder by the [volatility3-plugins](../../../../../pkgs/ang3lo-nur/pkgs/volatility3-plugins/) package, which `volatility`/`vol3` and the toolkit's bundled Volatility 3 both load. They run only under Volatility 3, since vol-rs cannot load Python plugins; `vol` sends them there automatically.
+All of these are merged into one plugin folder by the [volatility3-plugins](https://github.com/ang3lo-azevedo/nur-packages/blob/main/pkgs/volatility3-plugins/) package, which `volatility`/`vol3` and the toolkit's bundled Volatility 3 both load. They run only under Volatility 3, since vol-rs cannot load Python plugins; `vol` sends them there automatically.
 
 | Plugin | What it finds | Source |
 |---|---|---|
@@ -264,13 +264,13 @@ The forensicxlab, kevthehermit and fox-it plugins were written for Volatility 3 
 
 | Piece | Location |
 |---|---|
-| Toolkit package, shim (`vol`), and patches to the upstream script | [pkgs/ang3lo-nur/pkgs/volatility-toolkit/](../../../../../pkgs/ang3lo-nur/pkgs/volatility-toolkit/) |
-| vol-rs package | [pkgs/ang3lo-nur/pkgs/vol-rs/](../../../../../pkgs/ang3lo-nur/pkgs/vol-rs/) |
-| BitLocker plugin package | [pkgs/ang3lo-nur/pkgs/volatility3-bitlocker/](../../../../../pkgs/ang3lo-nur/pkgs/volatility3-bitlocker/) |
-| pypykatz plugin package | [pkgs/ang3lo-nur/pkgs/volatility3-pypykatz/](../../../../../pkgs/ang3lo-nur/pkgs/volatility3-pypykatz/) |
+| Toolkit package, shim (`vol`), and patches to the upstream script | [pkgs/ang3lo-nur/pkgs/volatility-toolkit/](https://github.com/ang3lo-azevedo/nur-packages/blob/main/pkgs/volatility-toolkit/) |
+| vol-rs package | [pkgs/ang3lo-nur/pkgs/vol-rs/](https://github.com/ang3lo-azevedo/nur-packages/blob/main/pkgs/vol-rs/) |
+| BitLocker plugin package | [pkgs/ang3lo-nur/pkgs/volatility3-bitlocker/](https://github.com/ang3lo-azevedo/nur-packages/blob/main/pkgs/volatility3-bitlocker/) |
+| pypykatz plugin package | [pkgs/ang3lo-nur/pkgs/volatility3-pypykatz/](https://github.com/ang3lo-azevedo/nur-packages/blob/main/pkgs/volatility3-pypykatz/) |
 | Other plugin packages, with their port patches | `pkgs/ang3lo-nur/pkgs/volatility3-{fblock,forensicxlab,kevthehermit,openssh-sessionkeys}/` |
-| Combined plugin folder | [pkgs/ang3lo-nur/pkgs/volatility3-plugins/](../../../../../pkgs/ang3lo-nur/pkgs/volatility3-plugins/) |
-| Installer for systems without Nix | [pkgs/ang3lo-nur/pkgs/volatility-toolkit/install.sh](../../../../../pkgs/ang3lo-nur/pkgs/volatility-toolkit/install.sh) |
+| Combined plugin folder | [pkgs/ang3lo-nur/pkgs/volatility3-plugins/](https://github.com/ang3lo-azevedo/nur-packages/blob/main/pkgs/volatility3-plugins/) |
+| Installer for systems without Nix | [pkgs/ang3lo-nur/pkgs/volatility-toolkit/install.sh](https://github.com/ang3lo-azevedo/nur-packages/blob/main/pkgs/volatility-toolkit/install.sh) |
 | Source pins, vol-rs included | `pkgs/ang3lo-nur/nvfetcher.toml` |
 
 Patches to the upstream script, in the order applied:
@@ -285,7 +285,7 @@ Patches to the upstream script, in the order applied:
 | `timeline-keepass.patch` | The KeePass step, the timeline step with bodyfile, the macOS plugins |
 | `symbol-fetch.patch` | The serial symbol fetch, the 300 s detection timeout |
 
-Plus these fixes in [fix-upstream.sh](../../../../../pkgs/ang3lo-nur/pkgs/volatility-toolkit/scripts/fix-upstream.sh):
+Plus these fixes in [fix-upstream.sh](https://github.com/ang3lo-azevedo/nur-packages/blob/main/pkgs/volatility-toolkit/scripts/fix-upstream.sh):
 - `(( i++ ))` aborting under `set -e` when `i=0`
 - Color codes printed as literal `\033[...]` text
 - Help text naming the script `.vol-analyze-wrapped` (the `wrapProgram` wrapper) instead of `vol-analyze`

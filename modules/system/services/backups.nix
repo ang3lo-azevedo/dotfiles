@@ -185,14 +185,15 @@ in {
     repos
   );
 
-  systemd.timers = lib.mapAttrs' (name: _:
-    lib.nameValuePair "restic-check-${name}" {
-      wantedBy = ["timers.target"];
-      timerConfig = {
-        OnCalendar = "weekly";
-        RandomizedDelaySec = "2h";
-        Persistent = true;
-      };
-    })
-  repos;
+  systemd.timers =
+    lib.mapAttrs' (name: _:
+      lib.nameValuePair "restic-check-${name}" {
+        wantedBy = ["timers.target"];
+        timerConfig = {
+          OnCalendar = "weekly";
+          RandomizedDelaySec = "2h";
+          Persistent = true;
+        };
+      })
+    repos;
 }
