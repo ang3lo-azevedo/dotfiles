@@ -119,6 +119,8 @@
     flags,
   }: {
     inherit name;
+    # An idle model fills the eGPU and pushes mpv onto the iGPU
+    ttl = 15 * 60;
     cmd = lib.concatStringsSep " " [
       (lib.getExe llamaServe)
       "--port \${PORT}"
